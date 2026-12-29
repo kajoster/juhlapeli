@@ -1,6 +1,6 @@
 # Juhlapeli
 
-3D-palikkapeli, jossa juhlitaan aina sitä juhlaa, joka on kalenterissa lähimpänä. Osa [Pierupoikien Pelihallia](https://kajoster.github.io/pierupeli/pelihalli/).
+3D-palikkapeli, jossa juhlitaan aina sitä juhlaa, joka on kalenterissa lähimpänä. Osa [Pierupoikien Pelihallia](https://kajoster.github.io/Pelihalli/).
 
 Pelaa: https://kajoster.github.io/juhlapeli/
 
