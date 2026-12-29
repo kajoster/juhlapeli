@@ -6,7 +6,7 @@ import {rakenna, hattu, SADE, AUKIO, KESKUS, KEHA} from './teemat.js';
 import * as H from './hiukkaset.js';
 import {net, host, join, leave, broadcast, toHost, toPlayer, toHostFast, toPlayerFast, silence, cleanCode, katkaise, PELAAJIA} from './verkko.js';
 import {unlock, sleep, sound, fart, sfx, setTune} from './aanet.js';
-const SIVU = 'https://kajoster.github.io/juhlapeli/';
+const SIVU = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://kajoster.github.io/juhlapeli/';
 const $ = id => document.getElementById(id), nyt = () => performance.now(), rajaa = (v, a, b) => Math.max(a, Math.min(b, v)), pyor = v => Math.round(v * 100) / 100, R = Math.random;
 const kulma = d => Math.atan2(Math.sin(d), Math.cos(d)), rauha = matchMedia('(prefers-reduced-motion: reduce)').matches, kosketus = matchMedia('(pointer: coarse)').matches;
 

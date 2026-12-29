@@ -1,8 +1,8 @@
 # Juhlapeli
 
-3D-palikkapeli, jossa juhlitaan aina sitä juhlaa, joka on kalenterissa lähimpänä. Osa [Pierupoikien Pelihallia](https://kajoster.github.io/pierupeli/pelihalli/).
+3D-palikkapeli, jossa juhlitaan aina sitä juhlaa, joka on kalenterissa lähimpänä. Osa [Pierupoikien Pelihallia](https://pierupojat.fi/).
 
-Pelaa: https://kajoster.github.io/juhlapeli/
+Pelaa: https://pierupojat.fi/juhlapeli/
 
 - **Juhlat:** 32 juhlaa eri maista ja kaikista vuodenajoista. Jokaisella on oma nähtävyys, hatut, maisema ja kerättävät tavarat. Oikean yläkulman KALENTERI näyttää lähimmän juhlan, joka vuodenajan seuraavan juhlan ja koko kuukauden. Mitä tahansa juhlaa voi juhlia heti.
 - **Peli:** kerää juhlatavaroita ja vie ne keskelle hohtavaan kehään. Kun mittari täyttyy, juhlat alkavat ja kalenteriin tulee leima. Harmaat mököttäjät varastavat tavaroita, mutta pieru puhaltaa ne pois. Pierulla pääsee myös korkealle. Pään päällä leijuvat neljä palloa näyttävät, montako pierua on jäljellä.
