@@ -1,13 +1,15 @@
 // Kuutiohiukkaset (konfetti, ilotulitus, pieru, liekit) yhtenä piirtokutsuna sekä lumi-, lehti- ja sadesää.
 import * as T from '../vendor/three.min.js';
-const MAX = 900, l = [], M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+const MAX = 1000, l = [], M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+export const tyhjenna = () => { l.length = 0; };
 export const kuutiot = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial(), MAX);
 kuutiot.setColorAt(0, C.set('#fff')); kuutiot.frustumCulled = false; kuutiot.count = 0; kuutiot.instanceMatrix.setUsage(T.DynamicDrawUsage);
 let i0 = 0;
 export function hiukka(x, y, z, vx, vy, vz, vari, koko, ika, o = {}) { const p = {x, y, z, vx, vy, vz, c: new T.Color(vari), s: koko, t: 0, ika, g: o.g ?? 9, k: o.k ?? 1, kasva: o.kasva || 0, r: Math.random() * 6}; if (l.length < MAX) l.push(p); else l[i0++ % MAX] = p; }
 const R = Math.random, r = a => (R() - .5) * 2 * a, yksi = a => a[R() * a.length | 0];
 const suunta = v => { const a = R() * 6.283, z = R() * 2 - 1, q = Math.sqrt(1 - z * z); return [Math.cos(a) * q * v, z * v, Math.sin(a) * q * v]; };
-export const pieru = (x, y, z, dx, dz, n = 22) => { for (let i = 0; i < n; i++) hiukka(x + r(.2), y + r(.2), z + r(.2), dx * (2 + R() * 5) + r(1.6), .4 + R() * 1.8, dz * (2 + R() * 5) + r(1.6), yksi(['#a9e07e', '#8fd05f', '#c5ee8e', '#74b94a']), .2 + R() * .28, .6 + R() * .6, {g: -1.4, k: 2.4, kasva: 1.1}); };
+const VIHREA = ['#a9e07e', '#8fd05f', '#c5ee8e', '#74b94a'];
+export const pieru = (x, y, z, dx, dz, n = 22, varit = VIHREA) => { for (let i = 0; i < n; i++) hiukka(x + r(.2), y + r(.2), z + r(.2), dx * (2 + R() * 5) + r(1.6), .4 + R() * 1.8, dz * (2 + R() * 5) + r(1.6), yksi(varit), .2 + R() * .28, .6 + R() * .6, {g: -1.4, k: 2.4, kasva: 1.1}); };
 export const konfetti = (x, y, z, varit, n = 40, v = 7) => { for (let i = 0; i < n; i++) hiukka(x + r(.3), y, z + r(.3), r(v * .6), v * (.7 + R() * .7), r(v * .6), yksi(varit), .12 + R() * .12, 1.4 + R() * 1.4, {g: 8, k: 1.3}); };
 export const pamaus = (x, y, z, varit, n = 70) => { const a = yksi(varit), b = yksi(varit); for (let i = 0; i < n; i++) { const [p, q, s] = suunta(9 + R() * 3); hiukka(x, y, z, p, q, s, i % 3 ? a : b, .26 + R() * .16, 1.1 + R() * .8, {g: 3.2, k: 1.5}); } };
 export const poks = (x, y, z, c, n = 12) => { for (let i = 0; i < n; i++) { const [p, q, s] = suunta(4); hiukka(x, y, z, p, q + 2, s, c, .16, .5 + R() * .3); } };
@@ -26,6 +28,8 @@ export function saa(laji) {
   for (let i = 0; i < n; i++) { p.set([R() * 44, R() * 22, R() * 44], i * 3); C.set(yksi(varit)); c.set([C.r, C.g, C.b], i * 3); }
   g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('c0', new T.BufferAttribute(c, 3));
   const m = new T.Points(g, new T.ShaderMaterial({uniforms: {t: {value: 0}, kes: {value: new T.Vector3()}, h: {value: 900}, v: {value: v}, koko: {value: koko}, heilu: {value: heilu}},
-    vertexShader: 'attribute vec3 c0;varying vec3 c;uniform float t,h,v,koko,heilu;uniform vec3 kes;void main(){c=c0;vec3 p=position;p.y-=t*v*(.7+fract(position.x)*.6);p.x+=sin(t*.9+position.z)*heilu;p.z+=cos(t*.7+position.x)*heilu;vec3 o=kes-vec3(22.,4.,22.);p.xz=mod(p.xz-o.xz,44.)+o.xz;p.y=mod(p.y,22.);vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=-q.z<3.?0.:min(h*.018,koko*h/-q.z);}',
+    vertexShader: 'attribute vec3 c0;varying vec3 c;uniform float t,h,v,koko,heilu;uniform vec3 kes;void main(){c=c0;vec3 p=position;p.y-=t*v*(.7+fract(position.x)*.6);p.x+=sin(t*.9+position.z)*heilu;p.z+=cos(t*.7+position.x)*heilu;vec3 o=kes-vec3(22.,4.,22.);p.xz=mod(p.xz-o.xz,44.)+o.xz;p.y=mod(p.y,22.)-2.;vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=koko*h;}',
     fragmentShader: 'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'})); m.frustumCulled = false; return m;
 }
+// lumi lentää, kun sen läpi kahlaa tai siihen osuu pieru
+export const pollahdys = (x, y, z, c, n = 14, v = 5) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, q = v * (.3 + R() * .7); hiukka(x + r(.4), y, z + r(.4), Math.sin(a) * q, 2 + R() * v, Math.cos(a) * q, c, .14 + R() * .2, .6 + R() * .6, {g: 13, k: 1}); } };

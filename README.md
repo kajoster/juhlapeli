@@ -1,26 +1,32 @@
 # Juhlapeli
 
-3D-palikkapeli, jossa juhlitaan aina sitä juhlaa, joka on kalenterissa lähimpänä. Osa [Pierupoikien Pelihallia](https://pierupojat.fi/).
+Isometrinen 3D-palikkapeli, jossa juhlitaan oikean kalenterin mukaan. Osa [Pierupoikien Pelihallia](https://pierupojat.fi/).
 
 Pelaa: https://pierupojat.fi/juhlapeli/
 
-- **Juhlat:** 32 juhlaa eri maista ja kaikista vuodenajoista. Jokaisella on oma nähtävyys, hatut, maisema ja kerättävät tavarat. Oikean yläkulman KALENTERI näyttää lähimmän juhlan, joka vuodenajan seuraavan juhlan ja koko kuukauden. Mitä tahansa juhlaa voi juhlia heti.
-- **Peli:** kerää juhlatavaroita ja vie ne keskelle hohtavaan kehään. Kun mittari täyttyy, juhlat alkavat ja kalenteriin tulee leima. Harmaat mököttäjät varastavat tavaroita, mutta pieru puhaltaa ne pois. Pierulla pääsee myös korkealle. Pään päällä leijuvat neljä palloa näyttävät, montako pierua on jäljellä.
-- **Kaverit:** 1–10 pelaajaa samoissa juhlissa koodilla, linkillä tai QR-koodilla.
-- **Puhelin:** vasen peukalo ohjaa, napit oikealla, muualta vetämällä kamera kääntyy. **Tietokone:** nuolet tai WASD, välilyönti, F (pieru), E (tanssi), K (kalenteri) ja hiiri.
+- **Juhlat:** 32 juhlaa eri maista. Jokaisella on oma tehtävä, tarina, isäntähahmo ja loppujuhla. Juhla aukeaa kaksi päivää ennen juhlapäivää ja on auki vielä kaksi päivää sen jälkeen.
+- **Välipäivät:** aukiolla puretaan edellisen juhlan koristeita ja lähempänä valmistellaan seuraavaa. Seuraavan juhlan isäntä kertoo juhlasta ja kysyy kolme kysymystä. Näistä saa kolikoita.
+- **Kauppa:** kolikoilla saa hattuja, selkävarusteita, pieruvärejä ja jälkiä. Ne ovat vain ulkonäköä.
+- **Yhteinen maailma:** samaan aikaan pelaavat päätyvät itsestään samalle saarelle, enintään 10 kerrallaan. Taistelua, nimiä tai kirjoittamista ei ole. Juttelu käy kuudella äänellä.
+- **Kaverit:** omat juhlat koodilla, linkillä tai QR-koodilla.
+- **Puhelin:** vasen peukalo ohjaa, napit oikealla, kahdella sormella zoomaus. **Tietokone:** nuolet tai WASD, välilyönti, F (pieru), E (juhlan oma juttu), Q ja 1–6 (äänet), K (kalenteri), rulla (zoom).
 
 ## Muokkaaminen
 
 Peli on pelkkiä staattisia tiedostoja, eikä sitä tarvitse kääntää. Kokeile omalla koneella: `python3 -m http.server`.
 
 - `js/juhlat.js`: juhlat ja päivien laskeminen. Kuukalenterin juhlat (kuten Diwali) ovat taulukossa vuoteen 2035 asti.
-- `js/teemat.js`: miltä juhlat näyttävät. Uusi juhla on rivi juhlat.js:ään ja saman tunnuksen teema tänne.
-- `js/palikat.js`: palikat, pinnat, hahmo ja mököttäjä. `js/hiukkaset.js`: konfetti, ilotulitus ja sää. `js/aanet.js`: äänet ja musiikki.
-- `js/verkko.js`: yhteydet. `js/main.js`: peli, ohjaus ja valikot.
+- Uusi juhla on rivi `juhlat.js`:ään ja saman tunnuksen kohta näihin: `teemat.js` (ulkonäkö), `tehtavat.js` (tehtävä), `tarinat.js` (tarina) ja `tieto.js` (oppiminen). `kauppa.js` on kaupan hylly.
+- `js/tehtavat.js`: säännöt tiedoston alussa. Isännän laite laskee tilan `S`, muut saavat sen kokonaisena.
+- `js/main.js`: pelin kulku, ohjaus, kamera, moninpeli ja valikot. `js/nayttamo.js`: tehtävien piirtopöytä.
+- `js/spritet.js`: hahmot kuvataan 3D-mallista sprite-arkille (8 suuntaa, 16 asentoa). `js/maasto.js`: painuva lumi ja hiekka, laineet, maali ja lehdet. `js/ilotulitus.js`, `js/hiukkaset.js`, `js/valot.js`: tehosteet. `js/palikat.js`: mallit. `js/aanet.js`: äänet.
+- Tarkkuus ja tehosteet kevenevät itsestään, jos laite ei pysy perässä.
 - `vendor/three.min.js` on [three.js](https://threejs.org/) 0.188, josta on mukana vain pelin käyttämät osat.
 
 ## Moninpeli
 
 Pohjana on Pierupelin nettikoodi ja se, mitä muiden pelien ongelmista opittiin: oma hahmo liikkuu heti omalla laitteella, sijainnit kulkevat nopeaa kanavaa jossa kadonnutta pakettia ei odoteta, ja maailman tila lähetetään aina kokonaisena, joten katkos ei sotke peliä. Vieras yhdistää katkoksen jälkeen itsestään takaisin ja pisteet säilyvät. Isäntä voi jatkaa samoja juhlia, vaikka sivu latautuisi uudestaan. Kun viestit muuttuvat, kasvata `VERSIO`-numeroa tiedostossa `js/verkko.js`.
 
-Testit: `node test/kalenteri.mjs` ja `node test/selain.js` (ohje tiedoston alussa).
+Yhteisessä maailmassa kaikki yrittävät samaa PeerJS-tunnusta: ensimmäisestä tulee isäntä, ja kun hän lähtee, joku muista jatkaa samasta kohdasta. Palvelinta ei ole, joten maailma on olemassa vain, kun siellä on joku, ja laitteet näkevät toistensa IP-osoitteet. Muilta tullut tila siistitään (`puhdas`), koska isäntä voi olla kuka vain.
+
+Testit: `node test/kalenteri.mjs`, `node test/selain.js` (valikot ja moninpeli, ohje tiedoston alussa) ja `node test/botti.js` (botti pelaa joka tehtävän läpi).

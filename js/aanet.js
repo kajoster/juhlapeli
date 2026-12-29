@@ -105,6 +105,9 @@ export const sfx = {
   laugh() { [0, .16, .32, .5].forEach((at, i) => tone(430 - i * 35, 250 - i * 20, .12, 'sawtooth', .16, at)); },
   horn() { tone(233, 230, .8, 'sawtooth', .16); tone(294, 290, .8, 'square', .1); },
   freeze() { [1900, 1500, 2300, 1200].forEach((f, i) => tone(f, f * .9, .22, 'triangle', .12, i * .05)); },
+  liekki() { hiss(.4, 700, .4); }, puh() { hiss(.25, 500, .5); }, tumps() { tone(120, 45, .18, 'sine', .5); hiss(.1, 300, .5); }, pling() { tone(990, 1000, .1, 'triangle', .25); tone(1480, 1490, .18, 'triangle', .2, .05); },
+  basso() { tone(130, 42, .2, 'sine', .5); }, hihat() { hiss(.05, 6000, .15); }, rumpu() { tone(180, 60, .2, 'sine', .5); hiss(.15, 1800, .4); this.pling(); }, rumpu2() { tone(180, 60, .2, 'sine', .4); }, suihku() { hiss(.25, 1500, .3); }, loiske() { hiss(.3, 900, .4); },
+  tuuli(v = 1) { hiss(1.8, 420, .8 * v); }, kuorsaus(v = 1) { tone(70, 110, .5, 'sawtooth', .14 * v); tone(900, 700, .4, 'sine', .03 * v, .55); }, ini() { tone(1250, 1330, .5, 'sawtooth', .02); }, pisto() { tone(900, 300, .15, 'square', .12); }, putous() { tone(700, 90, .7, 'triangle', .3); }, nousu() { tone(300, 1700, .7, 'sine', .05); hiss(.7, 2600, .05); }, rasahdus() { for (let i = 0; i < 6; i++) setTimeout(() => hiss(.04, 3000 + Math.random() * 3000, .22), 500 + Math.random() * 700); },
   boing() { tone(180, 720, .25, 'triangle', .35); },
   roar() { tone(130, 45, .8, 'sawtooth', .4); hiss(.6, 260, .5); }
 };
@@ -130,3 +133,16 @@ setInterval(() => {
     step++; next += d;
   }
 }, 80);
+
+// Juttelu ilman sanoja: jokaisella on oma kolmen sävelen tervehdys, ja kuusi yhteistä huudahdusta, joiden merkitys löytyy yhdessä.
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+export const savel = (i, vol = 1) => { tone(hz(67 + PENTA[i % 8]), hz(67 + PENTA[i % 8]), .35, 'triangle', .3 * vol); tone(hz(79 + PENTA[i % 8]), hz(79 + PENTA[i % 8]), .2, 'sine', .1 * vol); };
+export function huuto(i, siemen = 1, vol = 1) {
+  if (vol < .03) return; const kello = (n, d, at, v = .24) => { tone(hz(n), hz(n) * 1.004, d, 'triangle', v * vol, at); tone(hz(n + 12), hz(n + 12), d * .7, 'sine', v * .4 * vol, at); }, s = siemen >>> 0, k = 64 + s % 6;
+  if (i === 0) [s >> 3, s >> 6, s >> 9].forEach((n, j) => kello(k + PENTA[n % 8], .42, j * .13));
+  else if (i === 1) { kello(k, .2, 0); kello(k + 7, .2, .14); kello(k + 12, .5, .28, .3); } // tule tänne
+  else if (i === 2) { tone(hz(k), hz(k + 16), .5, 'triangle', .3 * vol); kello(k + 19, .5, .45); } // vau
+  else if (i === 3) { for (const [n, at] of [[12, 0], [7, .08], [4, .16]]) kello(k + n, .9, at, .16); } // kiitos
+  else if (i === 4) { for (let j = 0; j < 5; j++) kello(k + (j % 2 ? 3 : 0), .11, j * .11, .26); } // apua
+  else if (i === 5) { [12, 9, 12, 7, 9, 4].forEach((n, j) => kello(k + n, .1, j * .09)); } // nauru
+}

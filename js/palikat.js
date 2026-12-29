@@ -1,6 +1,7 @@
 // Palikkasarja: kaikki 3D-mallit kootaan tässä pyöristetyistä laatikoista, lieriöistä ja kuutioista.
 // Samaa pintaa olevat osat yhdistetään yhdeksi verkoksi, joten isokin juhlapaikka piirtyy muutamalla piirtokutsulla puhelimellakin.
 import * as T from '../vendor/three.min.js';
+import {valaise} from './valot.js';
 export const V = {keltainen: '#ffd21f', sininen: '#2277ea', vihrea: '#3fae3a', pinkki: '#e23fd2', tumma: '#1c2140'};
 export const arpa = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const siemen = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
@@ -35,7 +36,7 @@ export function pinta(nimi) {
 }
 const aineet = {};
 export function aine(nimi) {
-  return aineet[nimi] ||= nimi === 'valo' ? new T.MeshBasicMaterial({vertexColors: true}) : new T.MeshPhongMaterial({vertexColors: true, map: pinta(nimi), color: '#ffffff', shininess: nimi === 'sileä' || nimi === 'nuppi' ? 60 : 12, specular: nimi === 'sileä' || nimi === 'nuppi' ? '#444444' : '#111111', alphaTest: nimi === 'lehti' ? .5 : 0, side: nimi === 'lehti' ? T.DoubleSide : 0});
+  return aineet[nimi] ||= nimi === 'valo' ? new T.MeshBasicMaterial({vertexColors: true}) : valaise(new T.MeshPhongMaterial({vertexColors: true, map: pinta(nimi), color: '#ffffff', shininess: nimi === 'sileä' || nimi === 'nuppi' ? 60 : 12, specular: nimi === 'sileä' || nimi === 'nuppi' ? '#444444' : '#111111', alphaTest: nimi === 'lehti' ? .5 : 0, side: nimi === 'lehti' ? T.DoubleSide : 0}));
 }
 
 // --- Perusmuodot. Annetut mitat ovat valmiita mittoja, joten pyöristys ja pinta pysyvät samankokoisina kaikessa. ---
@@ -96,13 +97,13 @@ function hehkut(l) {
   const g = new T.BufferGeometry(), p = [], c = [], s = []; for (const [x, y, z, v, k] of l) { p.push(x, y, z); vari.set(v); c.push(vari.r, vari.g, vari.b); s.push(k); }
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('vari', new T.BufferAttribute(new Float32Array(c), 3)); g.setAttribute('koko', new T.BufferAttribute(new Float32Array(s), 1));
   const m = new T.Points(g, new T.ShaderMaterial({uniforms: {kuva: {value: pehmea}, h: hehkuKorkeus, voima: hehkuVoima}, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: 'attribute vec3 vari;attribute float koko;varying vec3 c;uniform float h;void main(){c=vari;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(400.,koko*h/-q.z);}',
+    vertexShader: 'attribute vec3 vari;attribute float koko;varying vec3 c;uniform float h;void main(){c=vari;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(500.,koko*h);}',
     fragmentShader: 'uniform sampler2D kuva;uniform float voima;varying vec3 c;void main(){gl_FragColor=vec4(c,texture2D(kuva,gl_PointCoord).a*voima);}'})); m.frustumCulled = false; return m;
 }
-export const hehkuKorkeus = {value: 900}, hehkuVoima = {value: 1};
+export const hehkuKorkeus = {value: 30}, hehkuVoima = {value: 1};
 export const purku = g => g.traverse(m => { if (m.geometry) m.geometry.dispose(); });
 
-const FONTTI = Object.fromEntries(Object.entries({0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', A: '010101111101101', I: '111010010010111', L: '100100100100111', M: '101111111101101', O: '111101101101111', S: '111100111001111'}).map(([k, v]) => [k, v.match(/.../g)]));
+export const FONTTI = Object.fromEntries(Object.entries({' ': '000000000000000', 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111', A: '010101111101101', I: '111010010010111', L: '100100100100111', M: '101111111101101', O: '111101101101111', S: '111100111001111'}).map(([k, v]) => [k, v.match(/.../g)]));
 export function teksti(k, s, q, x, y, z, varit, o) { [...s].forEach((m, i) => k.kuva(FONTTI[m].map(r => r.replace(/0/g, ' ')), {1: varit[i % varit.length]}, q, x + (i - (s.length - 1) / 2) * q * 4, y, z, o)); }
 
 // --- Juhlija, tussipiirroksen mukaan: iso kellomainen huppupää, otsalla soikea LIFE-merkki, viivasilmät,
@@ -124,20 +125,21 @@ const osa = (k, f) => { if (!osat.has(k)) { const s = new Sarja(); f(s); osat.se
 const kopio = g => { const q = new T.Group(); for (const m of g.children) { const n = new T.Mesh(m.geometry, m.material); if (m.isPoints) continue; n.castShadow = m.castShadow; n.receiveShadow = m.receiveShadow; q.add(n); } return q; };
 export const kopioi = (k, f) => kopio(osa(k, f));
 let merkkiAine, palloAine;
-export function hahmo(asu = 0, hattu, pallot = true) {
-  const A = ASUT[asu] || ASUT[0], g = new T.Group(), t = {t: 'tussi'}, runko = new T.Group(); g.add(runko);
+export function hahmo(asu = 0, hattu, pallot = true) { // asu = pelaajan värin numero tai oma {nimi, paa, vartalo, raajat, lisa}
+  const A = asu.nimi ? asu : ASUT[asu] || ASUT[0], g = new T.Group(), t = {t: 'tussi'}, runko = new T.Group(); g.add(runko); asu = A.nimi;
   const jalka = kopioi('j' + asu, k => { k.b(.66, .74, .5, A.raajat, 0, 0, 0, t); k.b(.74, .16, .66, '#2a6e2b', 0, 0, .06); });
   const vartalo = kopioi('v' + asu, k => { k.b(1.22, .98, .72, A.vartalo, 0, .7, 0, {...t, k: .86}); k.b(1.24, .1, .74, '#17326e', 0, .7, 0); });
   const paa = kopioi('p' + asu, k => {
     k.b(2.06, 1.72, 1.5, A.paa, 0, 0, 0, {...t, k: .68, r: .2}); // kellomainen huppu
     k.b(1.5, .46, 1.22, A.paa, 0, 1.55, .04, {...t, r: .2}); // paksu reunus otsan päällä
-    k.b(.13, .42, .08, V.tumma, -.2, .82, .7, {rx: -.14, r: .03}); k.b(.13, .42, .08, V.tumma, .26, .82, .7, {rx: -.14, r: .03}); k.b(.78, .09, .08, V.tumma, .04, .36, .78, {rx: -.14, r: .02});
+    k.b(.13, .42, .08, V.tumma, -.2, .82, .7, {rx: -.14, r: .03}); k.b(.13, .42, .08, V.tumma, .26, .82, .7, {rx: -.14, r: .03}); k.b(.78, .09, .08, V.tumma, .04, .36, .78, {rx: -.14, r: .02}); A.lisa?.(k);
   });
-  merkkiAine ||= new T.MeshBasicMaterial({map: merkkiKuva(), transparent: true, alphaTest: .4}); const m = new T.Mesh(new T.PlaneGeometry(.82, .46), merkkiAine); m.position.set(0, 1.78, .665); paa.add(m);
+  merkkiAine ||= new T.MeshBasicMaterial({map: merkkiKuva(), transparent: true, alphaTest: .4}); const m = new T.Mesh(new T.PlaneGeometry(.82, .46), merkkiAine); m.position.set(0, 1.78, .665); if (!A.lisa) paa.add(m);
   paa.position.y = 1.62;
   const kasi = s => { const q = kopioi(`k${asu}${s}`, k => { k.b(.34, .4, .36, A.raajat, 0, -.3, 0, t); k.b(.28, .72, .3, A.raajat, s * .05, -.86, 0, t); k.b(.34, .24, .36, A.raajat, s * .06, -1.02, 0, t); }); q.position.set(s * .72, 1.6, 0); return q; };
   const va = kasi(-1), oi = kasi(1); runko.add(jalka, vartalo, paa, va, oi);
   let korkeus = 0; if (hattu) { const h = kopioi('h' + hattu.nimi, hattu.f); h.position.set(0, 1.98, .02); paa.add(h); for (const m of h.children) { m.geometry.computeBoundingBox(); korkeus = Math.max(korkeus, m.geometry.boundingBox.max.y); } }
+  if (A.selka) runko.add(kopioi('s' + A.selka.id, A.selka.f));
   const pal = []; if (pallot) { palloAine ||= PALLOT.map(c => new T.MeshPhongMaterial({color: c, shininess: 80, specular: '#666666', emissive: c, emissiveIntensity: .25})); const pg = muoto('pallo', () => new T.SphereGeometry(.17, 10, 8)); for (let i = 0; i < 4; i++) { const q = new T.Mesh(pg, palloAine[i]); q.position.set((i - 1.5) * .46, 5, 0); g.add(q); pal.push(q); } }
   return Object.assign(g, {runko, paa, va, oi, jalka, vartalo, pallot: pal, palloY: 3.98 + korkeus});
 }
@@ -153,10 +155,10 @@ export function liikuta(h, s) {
   h.pallot.forEach((p, i) => { const on = i < (s.lataus ?? 4); p.position.y = h.palloY + y + Math.sin(t * 3 + i * .9) * .07; const q = on ? 1 : .35; p.scale.setScalar(p.scale.x + (q - p.scale.x) * .2); });
 }
 // Mököttäjä: harmaa palikkapilvi, joka ei tykkää juhlista
-export function mokottaja() {
-  const g = new T.Group(), b = kopioi('mok', k => {
-    k.vox(4.4, 3.2, 3.2, .36, 0, 1.75, 0, (x, y, z) => y > .3 ? '#b4bacd' : y > -.4 ? '#969db4' : '#7a8099', {t: 'kangas'}); k.b(.5, .5, .5, '#5d6279', -.5, 0, 0, {t: 'kangas'}); k.b(.5, .5, .5, '#5d6279', .5, 0, 0, {t: 'kangas'});
-    for (const s of [-1, 1]) { k.b(.42, .42, .1, '#fff', s * .42, 1.75, 1.22); k.b(.18, .22, .1, V.tumma, s * .36, 1.78, 1.28); k.b(.6, .15, .14, V.tumma, s * .42, 2.2, 1.24, {rz: s * .4}); }
-    k.b(.6, .12, .1, V.tumma, 0, 1.32, 1.22); k.b(.14, .22, .1, V.tumma, -.34, 1.18, 1.22); k.b(.14, .22, .1, V.tumma, .34, 1.18, 1.22);
+export function mokottaja(iloinen) {
+  const g = new T.Group(), b = kopioi(iloinen ? 'mokilo' : 'mok', k => {
+    k.vox(4.4, 3.2, 3.2, .36, 0, 1.75, 0, (x, y, z) => iloinen ? (y > .3 ? '#ffe98a' : y > -.2 ? '#ff9ae0' : '#8fd8ff') : y > .3 ? '#b4bacd' : y > -.4 ? '#969db4' : '#7a8099', {t: 'kangas'}); k.b(.5, .5, .5, '#5d6279', -.5, 0, 0, {t: 'kangas'}); k.b(.5, .5, .5, '#5d6279', .5, 0, 0, {t: 'kangas'});
+    for (const s of [-1, 1]) { k.b(.42, .42, .1, '#fff', s * .42, 1.75, 1.22); k.b(.18, .22, .1, V.tumma, s * .36, 1.78, 1.28); if (!iloinen) k.b(.6, .15, .14, V.tumma, s * .42, 2.2, 1.24, {rz: s * .4}); }
+    k.b(.6, .12, .1, V.tumma, 0, 1.32, 1.22); for (const s of [-1, 1]) k.b(.14, .22, .1, V.tumma, s * .34, iloinen ? 1.36 : 1.18, 1.22);
   }); g.add(b); g.runko = b; return g;
 }

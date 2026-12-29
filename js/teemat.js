@@ -1,5 +1,6 @@
 // Miltä kukin juhla näyttää: maa, taivas, puut, sää, hattu, kerättävä esine ja iso nähtävyys keskellä.
 // Uusi juhla: lisää rivi tiedostoon juhlat.js ja saman tunnuksen teema tänne.
+import {Group} from '../vendor/three.min.js';
 import {Sarja, V, arpa, siemen, teksti} from './palikat.js';
 import {liekki, suihku} from './hiukkaset.js';
 const PI = Math.PI, rengas = (n, r, f, a0 = 0) => { for (let i = 0; i < n; i++) { const a = a0 + i / n * PI * 2; f(Math.sin(a) * r, Math.cos(a) * r, a, i); } };
@@ -164,7 +165,7 @@ function kurpitsa(k, tyhja) { k.b(1.3, .95, 1.2, '#ff8a1f', 0, 0, 0, {r: .26, t:
 function ravunkuva(k) { const c = '#e4283c', d = '#c01c24', o = {t: 'tussi'}; k.b(2, 1, 2, c, 0, .3, .4, {...o, r: .26}); for (let i = 0; i < 4; i++) k.b(1.7 - i * .2, .8 - i * .08, .6, i % 2 ? c : d, 0, .3, -.8 - i * .55, o); for (const s of [-1, 0, 1]) k.b(.7, .2, .9, d, s * .65, .3, -3.1, {ry: -s * .4}); for (const s of [-1, 1]) { k.b(.16, .5, .16, c, s * .5, 1.2, 1.1); k.b(.34, .34, .34, V.tumma, s * .5, 1.6, 1.15); k.b(.5, .4, 1.6, c, s * 1.5, .5, 1.6, {...o, ry: s * .6}); k.b(1, .6, 1.1, c, s * 1.9, .5, 2.7, {...o, r: .2}); k.b(.4, .5, 1, c, s * 2.2, .55, 3.5, o); k.b(.3, .5, .8, d, s * 1.6, .55, 3.4, o); for (let i = 0; i < 3; i++) k.b(1.3, .2, .2, d, s * 1.5, .3, .7 - i * .6, {rz: s * -.3}); k.b(.07, .07, 2.2, d, s * .5, 1.1, 2.4, {rx: -.4, ry: s * .3}); } }
 
 // --- Puut ---
-const PUUT = {
+export const PUUT = {
   kuusi(k, a) { const h = 1.2 + a() * .4, l = 4 + (a() * 2 | 0), w = 3.6 + a() * .6; k.b(.7, 1.7, .7, '#5e3d25', 0, 0, 0, {t: 'kuori'}); for (let i = 0; i < l; i++) { const s = w * (1 - i / (l + .3)); k.b(s, .8 * h, s, i % 2 ? '#2b7a45' : '#24683b', 0, 1.2 + i * .95 * h, 0, {t: 'lehti'}); k.b(s * .84, .8 * h, s * .84, '#1d5733', 0, 1.2 + i * .95 * h, 0, {t: 'ruoho'}); if (this.lumi) k.b(s * .8, .2, s * .8, '#fff', 0, 1.14 + (i + .82) * .95 * h, 0, {t: 'lumi'}); } },
   latva(k, a, c, y, r, n = 6) { for (let i = 0; i < n; i++) { const q = i ? i / (n - 1) * 6.28 + a() : 0, d = i ? r * .62 : 0, w = r * (i ? 1.05 : 1.5) + a() * .5; k.b(w, w * .8, w, c[i % c.length], Math.sin(q) * d, y + (i ? a() * r * .5 : r * .35), Math.cos(q) * d, {t: 'lehti'}); k.b(w * .82, w * .66, w * .82, c[i % c.length], Math.sin(q) * d, y + .1 + (i ? 0 : r * .35), Math.cos(q) * d, {t: 'ruoho'}); } },
   lehti(k, a) { k.b(.8, 3, .8, '#6b4528', 0, 0, 0, {t: 'kuori'}); this.latva(k, a, ['#4fa33e', '#3f8f34', '#62b34c'], 2.6, 2.1); },
@@ -189,26 +190,28 @@ export const TAIVAAT = {
 };
 export const teema = id => T[id];
 export const hattu = id => T[id] && {nimi: id, f: T[id].hattu};
-export const TEEMAT = T;
+export const TEEMAT = T, HATUT = H;
 
-// Rakentaa koko juhlapaikan. Palauttaa liikkuvat osat, törmäysympyrät ja mitat.
-export const SADE = 36, AUKIO = 13, KESKUS = 5.2, KEHA = 8.6;
-export function rakenna(id, vuosi) {
-  const q = T[id], a = arpa(siemen(id)), k = new Sarja(), liikkuvat = [], esteet = [[0, 0, KESKUS]], maa = MAAT[q.maa];
-  const D = (f, liike) => { const s = new Sarja(); f(s); const g = s.tee(); liikkuvat.push({g, liike}); };
-  q.keskus(k, D, a, {vuosi});
-  // valonauhat aukion ympärillä
-  const N = 12, R = AUKIO + 1.4, tolpat = []; rengas(N, R, (x, z, e, i) => { if (i % 3 !== 0) k.b(.7, .5, .7, maa.v[2], x, 0, z, {t: 'kivi'}); tolpat.push([x, z]); k.b(.26, 5.6, .26, i % 2 ? '#fff' : q.varit[0], x, 0, z, {t: 'tussi'}); k.b(.5, .4, .5, q.varit[i % q.varit.length], x, 5.5, z); esteet.push([x, z, .4]); }, PI / N);
-  tolpat.forEach(([x, z], i) => { const [X, Z] = tolpat[(i + 1) % N], n = 9; for (let j = 0; j <= n; j++) { const t = j / n, y = 5.5 - Math.sin(t * PI) * 1.2, px = x + (X - x) * t, pz = z + (Z - z) * t, ry = Math.atan2(X - x, Z - z); if (j < n) { const u = (j + 1) / n, Y = 5.5 - Math.sin(u * PI) * 1.2, d = Math.hypot(X - x, Z - z) / n; k.s(px + (X - x) / n / 2, (y + Y) / 2, pz + (Z - z) / n / 2, ry, 1, k => k.b(.06, .06, Math.hypot(d, Y - y) + .03, '#23283a', 0, 0, 0, {rx: Math.atan2(y - Y, d), r: 0})); } if (j && j < n) { if (i % 2) k.lamppu(px, y - .2, pz, q.varit[j % q.varit.length], .15, 1.7); else k.b(.05, .62, .6, q.varit[j % q.varit.length], px, y - .66, pz, {ry, t: 'kangas', r: 0}); } } });
-  // herkkupöydät ja kaiuttimet
-  rengas(4, 17.5, (x, z, e, i) => { esteet.push([x, z, 1.7]); k.s(x, 0, z, e, 1, k => { if (i % 2) { k.b(3, 1.1, 1.5, '#a8703c', 0, 0, 0, {t: 'lauta'}); k.b(3.2, .14, 1.7, q.varit[0], 0, 1.05, 0, {t: 'kangas'}); k.b(3.24, .4, 1.74, q.varit[1 % q.varit.length], 0, .74, 0, {t: 'kangas'}); k.l(.55, .55, .4, '#fff', -.8, 1.2, 0, {n: 14}); k.l(.5, .5, .3, '#f7a8ea', -.8, 1.56, 0, {n: 14}); for (const s of [-.2, .2]) { k.b(.06, .3, .06, '#fff', -.8 + s, 1.84, 0); k.b(.07, .1, .07, '#ffcf4a', -.8 + s, 2.14, 0, {t: 'valo'}); } for (let j = 0; j < 4; j++) { k.b(.2, .34, .2, JUHLA[j], .2 + j * .32, 1.2, .3); k.b(.3, .16, .3, '#d98a3a', .2 + j * .32, 1.2, -.3); } } else { for (const s of [-1, 1]) { k.b(1.3, 2.6, 1.2, '#23283a', s * .85, 0, 0, {t: 'kangas'}); for (const [y, r] of [[.85, .48], [1.95, .34]]) for (const d of [-1, 1]) { k.l(r, r, .1, '#5a6078', s * .85, y - .05, d * .62, {rx: PI / 2, n: 14}); k.l(r * .5, r * .5, .16, q.varit[0], s * .85, y - .08, d * .62, {rx: PI / 2}); } } k.b(3, .2, 1.3, '#ffc928', 0, 2.6, 0); } }); }, PI / 4);
-  // puut: pohjakiekolla väljästi, reunan rinteillä tiheämmin
-  PUUT.lumi = q.maa === 'lumi'; const puut = [];
-  for (let i = 0, n = 0; i < 400 && n < 15; i++) { const e = a() * 6.28, r = 21 + a() * 12.5, x = Math.sin(e) * r, z = Math.cos(e) * r; if (Math.min(Math.abs(x), Math.abs(z)) < 3.4 || (z > 0 && Math.abs(x) < 8.5) || puut.some(p => Math.hypot(p[0] - x, p[1] - z) < 6.4)) continue; puut.push([x, z]); esteet.push([x, z, .75]); n++; k.s(x, 0, z, a() * 6.3, .95 + a() * .35, k => PUUT[q.puu](k, a)); }
-  const rinne = []; // porrastettu palikkavuoristo reunalla: [x, korkeus, z]
-  for (let x = -60; x <= 60; x += 3) for (let z = -60; z <= 60; z += 3) { const r = Math.hypot(x, z); if (r < SADE + 1.6 || r > 60) continue; const h = Math.round((r - SADE) * .34 + Math.sin(x * .17 + a() * .8) * 1.3 + Math.cos(z * .2) * 1.3 + a()) * .9 + .8; rinne.push([x, Math.max(.8, h), z]); }
-  for (let i = 0, n = 0; i < 300 && n < 34; i++) { const [x, h, z] = rinne[a() * rinne.length | 0], r = Math.hypot(x, z); if (r > 53 || puut.some(p => Math.hypot(p[0] - x, p[1] - z) < 5)) continue; puut.push([x, z]); n++; k.s(x, h, z, a() * 6.3, 1 + a() * .5, k => PUUT[q.puu](k, a)); }
-  // pikkukoristeet: ruohotupsut, kukat, kivet, lumikasat
-  for (let i = 0; i < 90; i++) { const e = a() * 6.28, r = 14.5 + a() * 21, x = Math.sin(e) * r, z = Math.cos(e) * r; if (Math.min(Math.abs(x), Math.abs(z)) < 2.2) continue; const m = a(); if (m < .16) k.b(.5 + a() * .5, .3 + a() * .3, .5 + a() * .4, '#c8c8d2', x, 0, z, {t: 'kivi', ry: a() * 3}); else if (q.maa === 'lumi') { const w = .8 + a() * .9, y = a() * 3; k.b(w, .2, w * .9, '#fff', x, 0, z, {t: 'lumi', ry: y}); k.b(w * .6, .36, w * .55, '#fff', x, 0, z, {t: 'lumi', ry: y}); } else if (q.maa === 'hiekka') { if (m < .5) k.b(.12, .3 + a() * .4, .12, '#8aa84a', x, 0, z, {rz: a() - .5, r: 0}); } else if (m < .55) { k.b(.08, .4, .08, '#3f8a34', x, 0, z, {r: 0}); k.b(.3, .16, .3, q.varit[a() * q.varit.length | 0], x, .36, z); k.b(.12, .1, .12, '#ffe98a', x, .5, z); } else for (let j = 0; j < 3; j++) k.b(.09, .28 + a() * .3, .09, maa.v[0], x + (a() - .5) * .4, 0, z + (a() - .5) * .4, {rz: a() * .6 - .3, r: 0}); }
-  return {q, maa, puut, tai: TAIVAAT[q.tai], kiintea: k.tee(), liikkuvat, esteet, rinne};
+// Rakentaa juhlasaaren: iso nähtävyys takanurkassa, puut ja valonauhat takareunoilla, edusta matalana, jotta kaikki näkyy.
+// aukio = välipäivien versio ilman tehtävän erikoismaata. rata = maa vierii, joten puita ja nähtävyyttä ei jätetä tielle.
+export const PATSAS = [-12, -12], KESKUS = 5;
+const VEDESSA = {lohikaarme: ['#0f5f8a', '#2fa6c4'], rapu: ['#155f94', '#3fb4d8'], venetsia: ['#0a2a5c', '#1f5a9c'], songkran: ['#2a9fd0', '#7fe0f4']}, MERI = {juhannus: ['#2f6fa8', '#6fb0d0'], rapu: 1, venetsia: 1, lohikaarme: 1, loppiainen: 0};
+export function rakenna(id, vuosi, {aukio = false, rata = 0} = {}) {
+  const q = T[id], a = arpa(siemen(id)), k = new Sarja(), p = new Sarja(), liikkuvat = [], esteet = [], maa = MAAT[q.maa], laji = aukio ? (q.maa === 'syksy' ? 'ruoho' : q.maa) : id === 'tanabata' ? 'tahdet' : VEDESSA[id] ? 'vesi' : q.maa === 'syksy' ? 'ruoho' : q.maa;
+  const D = (f, liike) => { const s = new Sarja(); f(s); liikkuvat.push({g: s.tee(), liike}); }; q.keskus(p, D, a, {vuosi}); const patsas = new Group(); patsas.add(p.tee()); for (const l of liikkuvat) patsas.add(l.g); patsas.position.set(PATSAS[0], laji === 'lumi' ? .3 : 0, PATSAS[1]); patsas.rotation.y = PI / 4; patsas.scale.setScalar(.92);
+  const y0 = laji === 'lumi' ? .45 : laji === 'hiekka' ? .2 : 0; PUUT.lumi = q.maa === 'lumi';
+  if (!rata && laji !== 'tahdet') {
+    esteet.push([PATSAS[0], PATSAS[1], KESKUS]);
+    if (laji !== 'vesi' || id === 'songkran') { const puut = [[-17, -3], [-17, 3.4], [-16.6, 9.6], [-3, -17], [3.4, -17], [9.6, -16.6], [-14.6, 14.4], [14.4, -14.6]]; puut.forEach(([x, z], i) => { if (i % 2 && a() < .2) return; esteet.push([x, z, .8]); k.s(x + a() - .5, y0 * .4, z + a() - .5, a() * 6.3, .72 + a() * .22, k => PUUT[q.puu](k, a)); }); }
+    // valonauhat takareunojen tolpissa
+    const nauha = (x, z, X, Z) => { const n = 12; for (let j = 0; j <= n; j++) { const t = j / n, y = 5.4 - sin4(t) * 1.3, px = x + (X - x) * t, pz = z + (Z - z) * t, ry = Math.atan2(X - x, Z - z); if (j < n) { const u = (j + 1) / n, Y = 5.4 - sin4(u) * 1.3, d = Math.hypot(X - x, Z - z) / n; k.s(px + (X - x) / n / 2, (y + Y) / 2, pz + (Z - z) / n / 2, ry, 1, k => k.b(.06, .06, Math.hypot(d, Y - y) + .03, '#23283a', 0, 0, 0, {rx: Math.atan2(y - Y, d), r: 0})); } if (j && j < n) { const c = q.varit[j % q.varit.length]; if (j % 2) k.lamppu(px, y - .2, pz, c, .17, 2); else k.b(.05, .62, .6, c, px, y - .66, pz, {ry, t: 'kangas', r: 0}); } } };
+    const T1 = [[-15, -6], [-15, 1], [-15, 8], [-13, 14]], T2 = T1.map(([x, z]) => [z, x]); for (const l of [T1, T2]) l.forEach(([x, z], i) => { k.b(.8, .5, .8, maa.v[2], x, y0, z, {t: 'kivi'}); k.b(.26, 5.4, .26, i % 2 ? '#fff' : q.varit[0], x, y0, z, {t: 'tussi'}); k.b(.5, .4, .5, q.varit[i % q.varit.length], x, 5.4, z); esteet.push([x, z, .4]); if (i < 3) nauha(x, z, ...l[i + 1]); });
+    if (laji !== 'vesi') { // herkkupöytä ja kaiuttimet sivunurkissa
+      esteet.push([-10.8, 12.6, 1.6], [12.6, -10.8, 1.6]); k.s(-10.8, y0, 12.6, PI / 4, 1, k => { k.b(3, 1.1, 1.5, '#a8703c', 0, 0, 0, {t: 'lauta'}); k.b(3.2, .14, 1.7, q.varit[0], 0, 1.05, 0, {t: 'kangas'}); k.b(3.24, .4, 1.74, q.varit[1 % q.varit.length], 0, .74, 0, {t: 'kangas'}); k.l(.55, .55, .4, '#fff', -.8, 1.2, 0, {n: 14}); k.l(.5, .5, .3, '#f7a8ea', -.8, 1.56, 0, {n: 14}); k.b(.07, .3, .07, '#fff', -.8, 1.84, 0); k.b(.09, .14, .09, '#ffcf4a', -.8, 2.14, 0, {t: 'valo'}); for (let j = 0; j < 4; j++) { k.b(.2, .34, .2, JUHLA[j], .2 + j * .32, 1.2, .3); k.b(.3, .16, .3, '#d98a3a', .2 + j * .32, 1.2, -.3); } });
+      k.s(12.6, y0, -10.8, PI / 4, 1, k => { for (const s of [-1, 1]) { k.b(1.3, 2.6, 1.2, '#23283a', s * .85, 0, 0, {t: 'kangas'}); for (const [y, r] of [[.85, .48], [1.95, .34]]) { k.l(r, r, .1, '#5a6078', s * .85, y - .05, .62, {rx: PI / 2, n: 14}); k.l(r * .5, r * .5, .16, q.varit[0], s * .85, y - .08, .62, {rx: PI / 2}); } } k.b(3, .2, 1.3, '#ffc928', 0, 2.6, 0); }); }
+    // pikkukoristeet reunoilla
+    if (laji !== 'vesi') for (let i = 0; i < 70; i++) { const e = a() * 6.28, r = 14.6 + a() * 4, x = Math.sin(e) * r, z = Math.cos(e) * r, m = a(); if ((x / 18.4) ** 4 + (z / 18.4) ** 4 > 1) continue; if (m < .2) k.b(.5 + a() * .5, .3 + a() * .3 + y0, .5 + a() * .4, '#c8c8d2', x, 0, z, {t: 'kivi', ry: a() * 3}); else if (q.maa === 'hiekka') { if (m < .5) k.b(.12, .5 + a() * .5, .12, '#8aa84a', x, 0, z, {rz: a() - .5, r: 0}); } else if (q.maa !== 'lumi') { if (m < .6) { k.b(.08, .4, .08, '#3f8a34', x, 0, z, {r: 0}); k.b(.3, .16, .3, q.varit[a() * q.varit.length | 0], x, .36, z); k.b(.12, .1, .12, '#ffe98a', x, .5, z); } else for (let j = 0; j < 4; j++) k.b(.1, .3 + a() * .4, .1, maa.v[0], x + (a() - .5) * .5, 0, z + (a() - .5) * .5, {rz: a() * .6 - .3, r: 0}); } }
+  }
+  return {q, maa, laji, patsas, tai: TAIVAAT[q.tai], kiintea: k.tee(), liikkuvat, esteet, vesi: VEDESSA[id] && !aukio ? VEDESSA[id] : null, meri: aukio ? null : MERI[id] === 1 ? VEDESSA[id] : MERI[id] || null};
 }
+const sin4 = t => Math.sin(t * PI);
