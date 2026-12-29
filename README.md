@@ -7,8 +7,7 @@ Pelaa: https://pierupojat.fi/juhlapeli/
 - **Juhlat:** 32 juhlaa eri maista. Jokaisella on oma tehtävä, tarina, isäntähahmo ja loppujuhla. Juhla aukeaa kaksi päivää ennen juhlapäivää ja on auki vielä kaksi päivää sen jälkeen.
 - **Välipäivät:** aukiolla puretaan edellisen juhlan koristeita ja lähempänä valmistellaan seuraavaa. Seuraavan juhlan isäntä kertoo juhlasta ja kysyy kolme kysymystä. Näistä saa kolikoita.
 - **Kauppa:** kolikoilla saa hattuja, selkävarusteita, pieruvärejä ja jälkiä. Ne ovat vain ulkonäköä.
-- **Yhteinen maailma:** samaan aikaan pelaavat päätyvät itsestään samalle saarelle, enintään 10 kerrallaan. Taistelua, nimiä tai kirjoittamista ei ole. Juttelu käy kuudella äänellä.
-- **Kaverit:** omat juhlat koodilla, linkillä tai QR-koodilla.
+- **Kaverit:** enintään 10 pelaajaa samoissa juhlissa. Koodi on kaksi helppoa sanaa, kuten HASSU MURSU, ja mukaan pääsee myös linkillä tai QR-koodilla. Taistelua tai kirjoittamista ei ole, juttelu käy kuudella äänellä. Koodisanat ovat tiedostossa `js/sanat.js`.
 - **Puhelin:** vasen peukalo ohjaa, napit oikealla, kahdella sormella zoomaus. **Tietokone:** nuolet tai WASD, välilyönti, F (pieru), E (juhlan oma juttu), Q ja 1–6 (äänet), K (kalenteri), rulla (zoom).
 
 ## Muokkaaminen
@@ -27,6 +26,6 @@ Peli on pelkkiä staattisia tiedostoja, eikä sitä tarvitse kääntää. Kokeil
 
 Pohjana on Pierupelin nettikoodi ja se, mitä muiden pelien ongelmista opittiin: oma hahmo liikkuu heti omalla laitteella, sijainnit kulkevat nopeaa kanavaa jossa kadonnutta pakettia ei odoteta, ja maailman tila lähetetään aina kokonaisena, joten katkos ei sotke peliä. Vieras yhdistää katkoksen jälkeen itsestään takaisin ja pisteet säilyvät. Isäntä voi jatkaa samoja juhlia, vaikka sivu latautuisi uudestaan. Kun viestit muuttuvat, kasvata `VERSIO`-numeroa tiedostossa `js/verkko.js`.
 
-Yhteisessä maailmassa kaikki yrittävät samaa PeerJS-tunnusta: ensimmäisestä tulee isäntä, ja kun hän lähtee, joku muista jatkaa samasta kohdasta. Palvelinta ei ole, joten maailma on olemassa vain, kun siellä on joku, ja laitteet näkevät toistensa IP-osoitteet. Muilta tullut tila siistitään (`puhdas`), koska isäntä voi olla kuka vain.
+Muilta tullut tila siistitään (`puhdas`), koska isännän laite voi olla kenen vain.
 
 Testit: `node test/kalenteri.mjs`, `node test/selain.js` (valikot ja moninpeli, ohje tiedoston alussa) ja `node test/botti.js` (botti pelaa joka tehtävän läpi).

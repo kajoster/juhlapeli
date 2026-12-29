@@ -2,9 +2,11 @@
 // joten peli ei tarvitse omaa palvelinta. PeerJS:n ilmainen palvelu vain esittelee laitteet toisilleen.
 // Yhteydessä on kaksi kaistaa: varma tapahtumille ja nopea sijainneille. Nopea ei jää odottamaan kadonnutta pakettia.
 // Kun viestit muuttuvat, kasvata VERSIO-numeroa.
+import {arvoKoodi, cleanCode} from './sanat.js';
 export const PELAAJIA = 10, VERSIO = 2;
-const PREFIX = 'juhlapeli-kutsu-', LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789';
-export const net = {mode: 'solo', yhteinen: false, code: '', id: 0, on: {}, count: 1, ping: 0, route: ''};
+const PREFIX = 'juhlapeli-kutsu-';
+const tunnus = koodi => PREFIX + koodi.toLowerCase().replace(' ', '-');
+export const net = {mode: 'solo', code: '', id: 0, on: {}, count: 1, ping: 0, route: ''};
 const OLD = 'Teillä on pelistä eri versiot. Sulkekaa peli kaikilla ja avatkaa uudestaan.';
 // Tästä isäntä tunnistaa palaavan pelaajan: vanha kuollut yhteys pois heti, ja pisteet säilyvät.
 const ME = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
@@ -25,7 +27,6 @@ function sendFast(c, m) {
 }
 const send = (c, m) => { try { if (c.open) c.send(m); } catch { /* katkos hoidetaan muualla */ } };
 
-export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 export function broadcast(m, except) { for (const [id, c] of conns) if (id !== except) send(c, m); }
 export function toHost(m) { if (hostConn) send(hostConn, m); }
 export function toPlayer(id, m) { const c = conns.get(id); if (c) send(c, m); }
@@ -37,7 +38,7 @@ export function katkaise() { try { hostConn?.close(); } catch { /* jo poikki */ 
 export function leave() {
   if (net.mode === 'host') broadcast({t: 'closed'});
   gen++; const p = peer; peer = hostConn = null; conns = new Map();
-  Object.assign(net, {mode: 'solo', yhteinen: false, code: '', id: 0, count: 1, ping: 0, route: ''});
+  Object.assign(net, {mode: 'solo', code: '', id: 0, count: 1, ping: 0, route: ''});
   // Hetken odotus, jotta hyvästit ehtivät perille.
   if (p) setTimeout(() => { try { p.destroy(); } catch { /* jo kiinni */ } }, 150);
 }
@@ -47,18 +48,17 @@ const explain = e => ({
 }[e?.type] || 'Yhteyttä ei saatu. Tarkista netti ja yritä uudestaan.');
 
 // vanha = koodi, jolla isäntä avaa samat juhlat uudestaan (sivu latautui kesken kaiken)
-const virhe = (m, laji) => Object.assign(new Error(m), {laji});
-export function host(vanha = '', tries = 0, tunnus = '') {
+export function host(vanha = '', tries = 0) {
   leave(); const my = gen;
   if (!window.Peer) return Promise.reject(new Error(explain()));
-  const code = vanha || Array.from(crypto.getRandomValues(new Uint8Array(5)), n => LETTERS[n % LETTERS.length]).join('');
+  const code = vanha || arvoKoodi();
   return new Promise((ok, bad) => {
-    const p = peer = new window.Peer(tunnus || PREFIX + code, opts());
+    const p = peer = new window.Peer(tunnus(code), opts());
     const timer = setTimeout(() => fail(), 15000);
     const fail = e => {
       clearTimeout(timer); if (my !== gen) return;
       leave();
-      if (!tunnus && e?.type === 'unavailable-id' && tries < (vanha ? 12 : 3)) setTimeout(() => gen === my + 1 ? host(vanha, tries + 1).then(ok, bad) : bad(new Error('')), vanha ? 3000 : 0); else bad(virhe(explain(e), e?.type));
+      if (e?.type === 'unavailable-id' && tries < (vanha ? 12 : 6)) setTimeout(() => gen === my + 1 ? host(vanha, tries + 1).then(ok, bad) : bad(new Error('')), vanha ? 3000 : 0); else bad(new Error(explain(e)));
     };
     p.on('error', e => { if (my === gen && net.mode !== 'host') fail(e); });
     p.on('open', () => {
@@ -98,27 +98,27 @@ export function host(vanha = '', tries = 0, tunnus = '') {
   });
 }
 
-export function join(raw, profile, tunnus = '') {
+export function join(raw, profile) {
   const code = cleanCode(raw);
-  if (!tunnus && code.length !== 5) return Promise.reject(new Error('Koodissa on 5 kirjainta tai numeroa.'));
+  if (!code) return Promise.reject(new Error('En tunne tuota koodia. Siinä on kaksi sanaa, kuten HASSU MURSU.'));
   leave(); const my = gen;
   if (!window.Peer) return Promise.reject(new Error(explain()));
   return new Promise((ok, bad) => {
     const p = peer = new window.Peer(opts());
     let c;
-    const fail = (msg, laji) => { clearTimeout(timer); if (my !== gen) return bad(new Error('')); leave(); bad(virhe(msg, laji)); };
-    const timer = setTimeout(() => fail('Juhliin ei saatu yhteyttä. Yritä uudestaan tai kokeilkaa samaa wifiä.', 'aika'), tunnus ? 9000 : 20000);
+    const fail = msg => { clearTimeout(timer); if (my !== gen) return bad(new Error('')); leave(); bad(new Error(msg)); };
+    const timer = setTimeout(() => fail('Juhliin ei saatu yhteyttä. Yritä uudestaan tai kokeilkaa samaa wifiä.'), 20000);
     const lost = closed => { if (my !== gen) return; if (net.mode === 'guest') { leave(); net.on.lost?.(code, closed === true); } else fail(explain()); };
-    p.on('error', e => { if (net.mode !== 'guest') fail(explain(e), e?.type); });
+    p.on('error', e => { if (net.mode !== 'guest') fail(explain(e)); });
     p.on('open', () => {
       if (my !== gen || c) return;
-      c = p.connect(tunnus || PREFIX + code, {reliable: true, serialization: 'json'});
+      c = p.connect(tunnus(code), {reliable: true, serialization: 'json'});
       c.on('open', () => { hostConn = c; openFast(c, take); send(c, {t: 'join', v: VERSIO, k: ME, p: profile}); });
       const take = m => {
         if (my !== gen || !m || typeof m !== 'object') return;
         lastHeard = performance.now();
-        if (m.t === 'full') return fail('Juhlat ovat täynnä. Mukaan mahtuu 10 pelaajaa.', 'full');
-        if (m.t === 'old' || (m.t === 'welcome' && m.v !== VERSIO)) return fail(OLD, 'old');
+        if (m.t === 'full') return fail('Juhlat ovat täynnä. Mukaan mahtuu 10 pelaajaa.');
+        if (m.t === 'old' || (m.t === 'welcome' && m.v !== VERSIO)) return fail(OLD);
         if (m.t === 'pong') { const d = performance.now() - m.c; if (d >= 0) net.ping = Math.round(net.ping ? net.ping * .7 + d * .3 : d); return; }
         if (m.t === 'welcome') { clearTimeout(timer); Object.assign(net, {mode: 'guest', code, id: m.id}); ok(m); return; }
         if (m.t === 'closed') return lost(true);
@@ -132,21 +132,6 @@ export function join(raw, profile, tunnus = '') {
       }, 1000);
     });
   });
-}
-
-// Yhteinen maailma ilman palvelinta: kaikki yrittävät samaa tunnusta. Ensimmäinen tulija alkaa isännäksi, muut liittyvät häneen.
-// Kun isäntä lähtee, joku muista ottaa tunnuksen ja jatkaa samaa maailmaa. Täyden maailman (10) jälkeen avautuu seuraava.
-let haku = 0;
-export const lopetaHaku = () => { haku++; };
-export async function yhteinen(avain, profile, tila) {
-  const my = ++haku; let nro = 1; for (let i = 0; i < 14 && my === haku; i++) {
-    const id = `juhlapeli-aukio-v${VERSIO}-${avain}-${nro}`;
-    try { const m = await join('', profile, id); if (my !== haku) return; net.yhteinen = true; return tila('vieras', m); } catch (e) {
-      if (my !== haku) return; if (e.laji === 'full' || e.laji === 'aika') { nro++; continue; } if (e.laji !== 'peer-unavailable') return tila('ei');
-      try { await host('', 0, id); if (my !== haku) return; net.yhteinen = true; return tila('isanta'); } catch (f) { if (my !== haku) return; if (f.laji !== 'unavailable-id') return tila('ei'); await new Promise(r => setTimeout(r, 300 + Math.random() * 900)); }
-    }
-  }
-  if (my === haku) tila('ei');
 }
 
 async function route(pc) { // suoraan laitteesta toiseen vai välityspalvelimen kautta?

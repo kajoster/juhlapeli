@@ -13,3 +13,11 @@ const seen = new Set(); for (let n = dn(2027, 1, 1); n < dn(2028, 1, 1); n++) se
 const jv = vuosi(2027).find(o => o.j.id === 'juhannus'); for (const [d, k] of [[-3, false], [-2, true], [0, true], [2, true], [3, false]]) assert.equal(auki(jv, (d > 0 ? jv.l : jv.a) + d), k, `juhannus ${d}`);
 for (let n = dn(2026, 12, 29); n < dn(2034, 1, 1); n++) { const v = vaihe(n), a = avoimet(n); assert.equal(v.v === 'juhla', a.length > 0); assert.ok(v.o && v.seur && v.seur.a > n); if (v.v === 'purku') assert.ok(v.o.l + 2 < n); if (v.v === 'valmistelu') assert.ok(v.o.a - 2 > n && !auki(v.o, n)); }
 console.log('kalenteri ok', JUHLAT.length, 'juhlaa');
+
+// Koodisanat: enintään kolme tavua, ei ä/ö:tä, ei tuplia, ja koodi tunnistuu eri tavoin kirjoitettuna
+const {EKAT, TOKAT, arvoKoodi, cleanCode} = await import('../js/sanat.js'), DIF = 'AI EI OI UI YI AU EU IU OU EY IE UO AA EE II OO UU YY'.split(' ');
+const tavuja = w => { let n = 0, i = 0; while (i < w.length) { if (!'AEIOUY'.includes(w[i])) { i++; continue; } n++; const p = w.slice(i, i + 2), eka = n === 1; i += DIF.includes(p) && (eka || !['IE', 'UO', 'IU', 'EU'].includes(p)) ? 2 : 1; } return n; };
+assert.equal(tavuja('AURINKOINEN'), 4); assert.equal(tavuja('HOPEA'), 3); for (const w of [...EKAT, ...TOKAT]) { assert.match(w, /^[A-Z]{3,9}$/); assert.ok(tavuja(w) <= 3, w); } assert.equal(new Set([...EKAT, ...TOKAT]).size, EKAT.length + TOKAT.length);
+for (const a of EKAT) for (const b of TOKAT) for (const s of [`${a} ${b}`, `${a}-${b}`.toLowerCase(), a + b]) assert.equal(cleanCode(s), `${a} ${b}`);
+assert.equal(cleanCode(' hasu  mursu '), 'HASSU MURSU'); assert.equal(cleanCode('hässu mursu'), 'HASSU MURSU'); for (const s of ['', 'moi', 'hassu', 'xx yy zz', '<b>']) assert.equal(cleanCode(s), ''); assert.ok(cleanCode(arvoKoodi()));
+console.log('koodisanat ok', EKAT.length * TOKAT.length, 'koodia');
