@@ -2,8 +2,10 @@
 // joten peli ei tarvitse omaa palvelinta. PeerJS:n ilmainen palvelu vain esittelee laitteet toisilleen.
 // Yhteydessä on kaksi kaistaa: varma tapahtumille ja nopea sijainneille. Nopea ei jää odottamaan kadonnutta pakettia.
 // Kun viestit muuttuvat, kasvata VERSIO-numeroa.
-export const PELAAJIA = 10, VERSIO = 1;
-const PREFIX = 'juhlapeli-kutsu-', LETTERS = 'BCDFGHJKLMNPQRSTVWXZ23456789';
+import {arvoKoodi, cleanCode} from './sanat.js';
+export const PELAAJIA = 10, VERSIO = 2;
+const PREFIX = 'juhlapeli-kutsu-';
+const tunnus = koodi => PREFIX + koodi.toLowerCase().replace(' ', '-');
 export const net = {mode: 'solo', code: '', id: 0, on: {}, count: 1, ping: 0, route: ''};
 const OLD = 'Teillä on pelistä eri versiot. Sulkekaa peli kaikilla ja avatkaa uudestaan.';
 // Tästä isäntä tunnistaa palaavan pelaajan: vanha kuollut yhteys pois heti, ja pisteet säilyvät.
@@ -25,7 +27,6 @@ function sendFast(c, m) {
 }
 const send = (c, m) => { try { if (c.open) c.send(m); } catch { /* katkos hoidetaan muualla */ } };
 
-export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 export function broadcast(m, except) { for (const [id, c] of conns) if (id !== except) send(c, m); }
 export function toHost(m) { if (hostConn) send(hostConn, m); }
 export function toPlayer(id, m) { const c = conns.get(id); if (c) send(c, m); }
@@ -50,14 +51,14 @@ const explain = e => ({
 export function host(vanha = '', tries = 0) {
   leave(); const my = gen;
   if (!window.Peer) return Promise.reject(new Error(explain()));
-  const code = vanha || Array.from(crypto.getRandomValues(new Uint8Array(5)), n => LETTERS[n % LETTERS.length]).join('');
+  const code = vanha || arvoKoodi();
   return new Promise((ok, bad) => {
-    const p = peer = new window.Peer(PREFIX + code, opts());
+    const p = peer = new window.Peer(tunnus(code), opts());
     const timer = setTimeout(() => fail(), 15000);
     const fail = e => {
       clearTimeout(timer); if (my !== gen) return;
       leave();
-      if (e?.type === 'unavailable-id' && tries < (vanha ? 12 : 3)) setTimeout(() => gen === my + 1 ? host(vanha, tries + 1).then(ok, bad) : bad(new Error('')), vanha ? 3000 : 0); else bad(new Error(explain(e)));
+      if (e?.type === 'unavailable-id' && tries < (vanha ? 12 : 6)) setTimeout(() => gen === my + 1 ? host(vanha, tries + 1).then(ok, bad) : bad(new Error('')), vanha ? 3000 : 0); else bad(new Error(explain(e)));
     };
     p.on('error', e => { if (my === gen && net.mode !== 'host') fail(e); });
     p.on('open', () => {
@@ -99,7 +100,7 @@ export function host(vanha = '', tries = 0) {
 
 export function join(raw, profile) {
   const code = cleanCode(raw);
-  if (code.length !== 5) return Promise.reject(new Error('Koodissa on 5 kirjainta tai numeroa.'));
+  if (!code) return Promise.reject(new Error('En tunne tuota koodia. Siinä on kaksi sanaa, kuten HASSU MURSU.'));
   leave(); const my = gen;
   if (!window.Peer) return Promise.reject(new Error(explain()));
   return new Promise((ok, bad) => {
@@ -111,7 +112,7 @@ export function join(raw, profile) {
     p.on('error', e => { if (net.mode !== 'guest') fail(explain(e)); });
     p.on('open', () => {
       if (my !== gen || c) return;
-      c = p.connect(PREFIX + code, {reliable: true, serialization: 'json'});
+      c = p.connect(tunnus(code), {reliable: true, serialization: 'json'});
       c.on('open', () => { hostConn = c; openFast(c, take); send(c, {t: 'join', v: VERSIO, k: ME, p: profile}); });
       const take = m => {
         if (my !== gen || !m || typeof m !== 'object') return;

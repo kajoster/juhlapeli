@@ -69,3 +69,15 @@ export function lahin(n = tanaan()) { const t = tulevat(n), nyt = t.filter(o => 
 export const lahinAika = (aika, n = tanaan()) => { const t = tulevat(n).filter(o => o.j.aika === aika), nyt = t.filter(o => o.a <= n); return nyt.at(-1) || t[0]; };
 export const paivina = (a, l = a) => { const p = ymd(a), q = ymd(l); return a === l ? `${p.d}.${p.m}.${p.y}` : p.m === q.m ? `${p.d}.–${q.d}.${q.m}.${q.y}` : `${p.d}.${p.m}.–${q.d}.${q.m}.${q.y}`; };
 export const koska = (o, n = tanaan()) => o.a <= n ? (o.l >= n ? 'Juuri nyt!' : 'Meni jo') : o.a - n === 1 ? 'Huomenna!' : `${o.a - n} päivän päästä`;
+
+// Juhla on auki pelattavaksi kaksi päivää ennen alkuaan ja kaksi päivää loppunsa jälkeen. Muina päivinä ollaan yhteisellä aukiolla:
+// ensin puretaan edellisten juhlien koristeet, ja viimeiset päivät (enintään viisi) valmistellaan seuraavia.
+export const ENNEN = 2, JALKEEN = 2;
+const kaikkiJ = n => { const y = ymd(n).y; return [...vuosi(y - 1), ...vuosi(y), ...vuosi(y + 1)]; };
+export const auki = (o, n = tanaan()) => n >= o.a - ENNEN && n <= o.l + JALKEEN;
+export const avoimet = (n = tanaan()) => kaikkiJ(n).filter(o => auki(o, n)).sort((p, q) => etaisyys(p, n) - etaisyys(q, n) || q.a - p.a);
+const etaisyys = (o, n) => o.a > n ? o.a - n : o.l < n ? (n - o.l) + .5 : 0; // käynnissä oleva ensin, sitten lähin
+export function vaihe(n = tanaan()) { // {v: 'juhla' | 'purku' | 'valmistelu', o: juhla jonka näköinen paikka on, ed, seur}
+  const k = kaikkiJ(n), ed = k.filter(o => o.l + JALKEEN < n).sort((p, q) => q.l - p.l)[0], seur = k.filter(o => o.a > n).sort((p, q) => p.a - q.a)[0], nyt = avoimet(n)[0]; if (nyt) return {v: 'juhla', o: nyt, ed, seur};
+  const alku = ed.l + JALKEEN + 1, loppu = seur.a - ENNEN, v = Math.min(5, Math.ceil((loppu - alku) / 2)); return loppu - n <= v ? {v: 'valmistelu', o: seur, ed, seur} : {v: 'purku', o: ed, ed, seur};
+}

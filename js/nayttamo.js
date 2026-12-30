@@ -1,0 +1,25 @@
+// Piirtopöytä: tehtävät pyytävät tätä kautta malleja, renkaita, tekstejä ja valoja joka kuvassa uudestaan.
+// Se, mitä ei pyydetä, katoaa itsestään. Näin tehtävän ei tarvitse siivota jälkiään.
+import * as T from '../vendor/three.min.js';
+import {kopioi} from './palikat.js';
+let kuva = 0; const varasto = new Map(), G = new T.Group(); export const lava = G;
+const nouda = (k, tee) => { let q = varasto.get(k); if (!q) { q = {o: tee(), n: 0}; varasto.set(k, q); G.add(q.o); } q.n = kuva; q.o.visible = true; return q.o; };
+export const siivoa = () => { for (const [k, q] of varasto) if (q.n !== kuva) { G.remove(q.o); if (q.o.userData.oma) q.o.material.dispose(); varasto.delete(k); } };
+export const tyhjaa = () => { kuva++; siivoa(); };
+export const uusiKuva = () => { kuva++; hn = 0; };
+export const malli = (avain, id, f) => nouda('m' + avain + '|' + id, () => kopioi('n' + avain, f));
+const rg = new T.RingGeometry(.87, 1, 40), kg = new T.CircleGeometry(1, 28); rg.rotateX(-Math.PI / 2); kg.rotateX(-Math.PI / 2);
+const lattea = (g, k, id, x, z, r, c, a, y) => { const m = nouda(k + id, () => { const m = new T.Mesh(g, new T.MeshBasicMaterial({transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2})); m.userData.oma = 1; m.renderOrder = 1; return m; }); m.material.color.set(c); m.material.opacity = a; m.position.set(x, y, z); m.scale.set(r, 1, r); };
+export const rengas = (id, x, z, r, c, a, y) => lattea(rg, 'r', id, x, z, r, c, a, y); export const kiekko = (id, x, z, r, c, a, y) => lattea(kg, 'k', id, x, z, r, c, a, y - .01);
+// valokeila pisteestä toiseen
+const sg = new T.CylinderGeometry(1, .12, 1, 10, 1, true), ylos = new T.Vector3(0, 1, 0), va = new T.Vector3(); sg.translate(0, .5, 0);
+export function sade(id, x, y, z, X, Y, Z, c, a = .4, w = 1) { const m = nouda('s' + id, () => { const m = new T.Mesh(sg, new T.MeshBasicMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide})); m.userData.oma = 1; m.renderOrder = 4; m.layers.set(1); return m; }); va.set(X - x, Y - y, Z - z); const l = va.length() || 1; m.position.set(x, y, z); m.quaternion.setFromUnitVectors(ylos, va.divideScalar(l)); m.scale.set(w, l, w); m.material.color.set(c); m.material.opacity = a * .55; }
+// teksti maailmassa
+const kuvat = new Map();
+function tekstikuva(s, c, tausta) { const k = s + c + tausta; let t = kuvat.get(k); if (t) return t; if (kuvat.size > 90) for (const [q, o] of kuvat) { if (o.n < kuva - 60) { o.t.dispose(); kuvat.delete(q); } } const e = document.createElement('canvas'), g = e.getContext('2d'), F = '52px Lilita,Baloo,sans-serif'; g.font = F; const w = Math.min(1000, Math.ceil(g.measureText(s).width) + (tausta ? 56 : 24)); e.width = w; e.height = 84; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (tausta) { g.fillStyle = '#1c2140'; g.beginPath(); g.roundRect(0, 2, w, 80, 20); g.fill(); g.fillStyle = tausta; g.beginPath(); g.roundRect(5, 7, w - 10, 66, 15); g.fill(); } g.lineWidth = tausta ? 6 : 12; g.strokeStyle = '#1c2140'; g.strokeText(s, w / 2, 43, w - 20); g.fillStyle = c; g.fillText(s, w / 2, 43, w - 20); const x = new T.CanvasTexture(e); x.colorSpace = T.SRGBColorSpace; t = {t: x, w: w / 84, n: kuva}; kuvat.set(k, t); return t; }
+export function lappu(id, s, x, y, z, c = '#fff', koko = 1, a = 1, tausta = '') { const t = tekstikuva(String(s).slice(0, 60), c, tausta), m = nouda('t' + id, () => { const m = new T.Sprite(new T.SpriteMaterial({depthTest: false, transparent: true, toneMapped: false})); m.userData.oma = 1; m.renderOrder = 8; m.layers.set(1); return m; }); t.n = kuva; if (m.material.map !== t.t) { m.material.map = t.t; m.material.needsUpdate = true; } m.material.opacity = Math.max(0, a); m.position.set(x, y, z); m.scale.set(1.25 * koko * t.w, 1.25 * koko, 1); }
+// hehkut
+const HM = 420; let hn = 0; const hg = new T.BufferGeometry(), hp = new T.BufferAttribute(new Float32Array(HM * 3), 3), hc = new T.BufferAttribute(new Float32Array(HM * 4), 4), vari = new T.Color(); for (const b of [hp, hc]) b.setUsage(T.DynamicDrawUsage); hg.setAttribute('position', hp); hg.setAttribute('c', hc);
+export const hehkuH = {value: 30}, hehkut = new T.Points(hg, new T.ShaderMaterial({uniforms: {h: hehkuH, peili: {value: 0}}, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec4 c;varying vec3 v;uniform float h;void main(){v=c.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z-=c.a*.008*projectionMatrix[2][2]*-94.;gl_PointSize=min(500.,c.a*h);}', fragmentShader: 'varying vec3 v;void main(){float d=length(gl_PointCoord*2.-1.),a=max(0.,1.-d);gl_FragColor=vec4(v*(a*a*.42+pow(a,6.)*.6),1.);\n#include <colorspace_fragment>\n}'})); hehkut.frustumCulled = false; hehkut.layers.set(1); hehkut.renderOrder = 5;
+export function hehku(x, y, z, c, s = 3) { if (hn >= HM) return; vari.set(c); hp.setXYZ(hn, x, y, z); hc.setXYZW(hn++, vari.r, vari.g, vari.b, s); }
+export function valmis() { hg.setDrawRange(0, hn); hp.needsUpdate = hc.needsUpdate = true; siivoa(); }

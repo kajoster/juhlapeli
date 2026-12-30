@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8">
 <title>Juhlapeli</title>
-<meta name="description" content="3D-palikkapeli, jossa juhlitaan aina kalenterin lähintä juhlaa: uuttavuotta, vappua, juhannusta, Holia, Halloweenia… Yksin tai kavereiden kanssa.">
-<meta name="claude:search" content="Juhlapeli on suomenkielinen 3D-palikkapeli selaimeen. Pelaaja kerää juhlatavaroita, täyttää juhlamittarin ja puhaltaa mököttäjät pois pierulla. Juhla valitaan kalenterista: uusivuosi, vappu, juhannus, Holi, Halloween, joulu ja muita. Blocky Roblox-like party game with a festival calendar, for 1 to 10 players.">
+<meta name="description" content="3D-palikkapeli, jossa juhlitaan oikean kalenterin mukaan. Joka juhlalla on oma tehtävänsä, ja välipäivinä puretaan koristeita ja valmistellaan seuraavaa. Yksin tai yhdessä.">
+<meta name="claude:search" content="Juhlapeli on suomenkielinen isometrinen 3D-palikkapeli selaimeen. 32 juhlaa aukeaa oikean kalenterin mukaan: uusivuosi, vappu, juhannus, Holi, Halloween, joulu ja muita, ja jokaisessa on oma tehtävä. Välipäivinä kerätään kolikoita, opitaan juhlista ja ostetaan rekvisiittaa. Isometric festival calendar party game for 1 to 10 players.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2277ea">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -12,6 +12,7 @@
 <canvas id="kuva" aria-label="Juhlapelin 3D-maailma"></canvas>
 
 <button id="kalenteri" aria-label="Kalenteri"><i id="kPaiva" aria-hidden="true"></i><span><b>KALENTERI</b><small id="kTeksti"></small></span></button>
+<button id="kolikkoNappi" aria-label="Kauppa"><i aria-hidden="true"></i><b id="kolikot">0</b><span>KAUPPA</span></button>
 
 <main id="alku">
   <h1 aria-label="Juhlapeli"><i>J</i><i>U</i><i>H</i><i>L</i><i>A</i><i>P</i><i>E</i><i>L</i><i>I</i></h1>
@@ -29,7 +30,9 @@
   <ol id="pisteet"></ol>
   <p id="vihje"></p>
 </div>
-<div id="ohjain"><div id="tatti" aria-hidden="true"><i></i></div><button data-n="tanssi">TANSSI</button><button data-n="pieru" class="vihr">PIERU</button><button data-n="hyppy" class="sini">HYPPY</button></div>
+<div id="ohjain"><div id="tatti" aria-hidden="true"><i></i></div><button id="aani" class="pink">ÄÄNI</button><button data-n="teko" id="teko">TANSSI</button><button data-n="pieru" class="vihr">PIERU</button><button data-n="hyppy" class="sini">HYPPY</button></div>
+<div id="huudot" hidden></div>
+<div id="puhe" hidden><div id="pKuva"></div><div><b id="pNimi"></b><p id="pTeksti" aria-live="polite"></p></div><i aria-hidden="true">▶</i></div>
 <p id="ilmoitus" role="status"></p>
 
 <div id="verho" hidden><section id="paneeli" role="dialog" aria-modal="true" aria-labelledby="pOtsikko"><header><h2 id="pOtsikko"></h2><button id="pSulje">SULJE</button></header><div id="pSisus"></div></section></div>
