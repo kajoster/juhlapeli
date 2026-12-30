@@ -11,9 +11,8 @@ let i0 = 0, pohja = () => 0; export const asetaPohja = f => { pohja = f; };
 export function hiukka(x, y, z, vx, vy, vz, vari, koko, ika, o = {}) { const p = {x, y, z, vx, vy, vz, c: new T.Color(vari), s: koko, t: 0, ika, g: o.g ?? 9, k: o.k ?? 1, kasva: o.kasva || 0, tahti: o.tahti, r: Math.random() * 6}; if (l.length < MAX) l.push(p); else l[i0++ % MAX] = p; }
 const R = Math.random, r = a => (R() - .5) * 2 * a, yksi = a => a[R() * a.length | 0];
 const suunta = v => { const a = R() * 6.283, z = R() * 2 - 1, q = Math.sqrt(1 - z * z); return [Math.cos(a) * q * v, z * v, Math.sin(a) * q * v]; };
-// tähtihyppy: iso tähti välähtää hahmon takana ja pienet tähdet lentävät ympärille
+// tähtihyppy: pienet tähdet lentävät ympärille
 export const tahdet = (x, y, z, varit, n = 14) => {
-  hiukka(x - 1.4, y + .5, z - 1.4, 0, 9, 0, varit[0], 2, .55, {g: 16, k: 0, kasva: 1, tahti: 1});
   const a0 = R() * 6.283; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, v = 5.5 + R() * 3; hiukka(x + Math.cos(a) * .8, y + r(.5), z + Math.sin(a) * .8, Math.cos(a) * v, 1.6 + R() * 2.4, Math.sin(a) * v, varit[i % varit.length], .42 + R() * .4, .8 + R() * .7, {g: 1.6, k: 2.2, tahti: 1}); }
 };
 export const konfetti = (x, y, z, varit, n = 40, v = 7) => { n *= .45; v *= .8; for (let i = 0; i < n; i++) hiukka(x + r(.3), y, z + r(.3), r(v * .6), v * (.7 + R() * .7), r(v * .6), yksi(varit), .12 + R() * .12, 1.4 + R() * 1.4, {g: 8, k: 1.3}); };
