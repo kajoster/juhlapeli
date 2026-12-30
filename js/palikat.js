@@ -97,8 +97,8 @@ function hehkut(l) {
   const g = new T.BufferGeometry(), p = [], c = [], s = []; for (const [x, y, z, v, k] of l) { p.push(x, y, z); vari.set(v); c.push(vari.r, vari.g, vari.b); s.push(k); }
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('vari', new T.BufferAttribute(new Float32Array(c), 3)); g.setAttribute('koko', new T.BufferAttribute(new Float32Array(s), 1));
   const m = new T.Points(g, new T.ShaderMaterial({uniforms: {kuva: {value: pehmea}, h: hehkuKorkeus, voima: hehkuVoima}, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: 'attribute vec3 vari;attribute float koko;varying vec3 c;uniform float h;void main(){c=vari;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(500.,koko*h);}',
-    fragmentShader: 'uniform sampler2D kuva;uniform float voima;varying vec3 c;void main(){gl_FragColor=vec4(c,texture2D(kuva,gl_PointCoord).a*voima);}'})); m.frustumCulled = false; return m;
+    vertexShader: 'attribute vec3 vari;attribute float koko;varying vec3 c;uniform float h;void main(){c=vari;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_Position.z-=koko*.008*projectionMatrix[2][2]*-94.;gl_PointSize=min(500.,koko*h);}',
+    fragmentShader: 'uniform sampler2D kuva;uniform float voima;varying vec3 c;void main(){gl_FragColor=vec4(c,texture2D(kuva,gl_PointCoord).a*voima);}'})); m.frustumCulled = false; m.layers.set(1); return m;
 }
 export const hehkuKorkeus = {value: 30}, hehkuVoima = {value: 1};
 export const purku = g => g.traverse(m => { if (m.geometry) m.geometry.dispose(); });

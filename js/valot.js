@@ -6,7 +6,7 @@ export const U = {vP: {value: Array.from({length: N}, () => new T.Vector4(0, 0, 
 export const valoja = {max: N};
 export const VALOT_GLSL = `uniform vec4 vP[${N}];uniform vec3 vC[${N}];uniform int vN;uniform float pimeys;
 vec3 valot(vec3 w){vec3 s=vec3(1.-pimeys);for(int i=0;i<${N};i++){if(i>=vN)break;vec2 d=w.xz-vP[i].xy;float q=max(0.,1.-dot(d,d)*vP[i].z);s+=vC[i]*(q*q*vP[i].w);}return s;}\n`;
-export function valo(x, z, r, c, i = 1) { lista.push([x, z, r, c, i]); }
+export function valo(x, z, r, c, i = 1) { lista.push([x, z, r, c, i * .75]); }
 export function salama(x, z, c, i = 1.6, r = 17, ika = .8) { if (salamat.length < 14) salamat.push({x, z, c, i, r, ika, t: 0}); }
 export function paivitaValot(dt) {
   for (let i = salamat.length - 1; i >= 0; i--) { const s = salamat[i]; s.t += dt; if (s.t > s.ika) salamat.splice(i, 1); else lista.push([s.x, s.z, s.r, s.c, s.i * (1 - s.t / s.ika) ** 2]); }
