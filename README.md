@@ -7,9 +7,9 @@ Pelaa: https://pierupojat.fi/juhlapeli/
 - **Juhlat:** 32 juhlaa eri maista. Jokaisella on oma tehtävä, tarina, isäntähahmo ja loppujuhla. Juhla aukeaa kaksi päivää ennen juhlapäivää ja on auki vielä kaksi päivää sen jälkeen.
 - **Maisema:** iso usvainen saari kumpuineen ja raunioineen. Lumeen ja hiekkaan jäävät jäljet pysyvät. Saarella on kuusi kivilyhtyä, jotka syttyvät, kun kävelee viereen. Kun kaikki palavat, syttyvät revontulet ja saa 5 kolikkoa kerran päivässä.
 - **Välipäivät:** aukiolla puretaan edellisen juhlan koristeita ja lähempänä valmistellaan seuraavaa. Seuraavan juhlan isäntä kertoo juhlasta ja kysyy kolme kysymystä. Näistä saa kolikoita.
-- **Kauppa:** kolikoilla saa hattuja, selkävarusteita, pieruvärejä ja jälkiä. Ne ovat vain ulkonäköä.
+- **Kauppa:** kolikoilla saa hattuja, selkävarusteita, tähtivärejä ja jälkiä. Ne ovat vain ulkonäköä.
 - **Kaverit:** enintään 10 pelaajaa samoissa juhlissa. Koodi on kaksi helppoa sanaa, kuten HASSU MURSU, ja mukaan pääsee myös linkillä tai QR-koodilla. Taistelua tai kirjoittamista ei ole, juttelu käy kuudella äänellä. Koodisanat ovat tiedostossa `js/sanat.js`.
-- **Puhelin:** vasen peukalo ohjaa, napit oikealla, kahdella sormella zoomaus. **Tietokone:** nuolet tai WASD, välilyönti, F (pieru), E (juhlan oma juttu), Q ja 1–6 (äänet), K (kalenteri), rulla (zoom).
+- **Puhelin:** vasen peukalo ohjaa, napit oikealla, kahdella sormella zoomaus. **Tietokone:** nuolet tai WASD, välilyönti, F (tähtihyppy), E (juhlan oma juttu), Q ja 1–6 (äänet), K (kalenteri), rulla (zoom).
 
 ## Muokkaaminen
 

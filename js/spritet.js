@@ -6,9 +6,9 @@ import {U, valoisuus} from './valot.js';
 import {PX, res} from './kuvaus.js';
 export const YAW = Math.PI / 4, PITCH = 35.264 * Math.PI / 180, CP = Math.cos(PITCH), SP = Math.sin(PITCH);
 const SAR = 12, RIV = 11, FW = 64, FH = 70, TIH = 4, LEV = FW / PX, KORK = FH / PX, JALKA = 11 / PX; // yksi arkin pikseli = yksi maailman pikseli
-// asennot: 0–1 seisoo, 2–7 juoksee, 8 ilmassa, 9–14 tanssii, 15 pieraisee
+// asennot: 0–1 seisoo, 2–7 juoksee, 8 ilmassa, 9–14 tanssii, 15 tähtihyppy
 export const ASENTOJA = 16;
-const asento = i => i < 2 ? {v: 0, t: i * 1.3} : i < 8 ? {v: 1, t: (i - 2) * .0952} : i === 8 ? {v: 0, ilmassa: true, t: 0} : i < 15 ? {v: 0, tanssi: 1, t: (i - 9) * .1247} : {v: 0, pieru: 1, t: 0};
+const asento = i => i < 2 ? {v: 0, t: i * 1.3} : i < 8 ? {v: 1, t: (i - 2) * .0952} : i === 8 ? {v: 0, ilmassa: true, t: 0} : i < 15 ? {v: 0, tanssi: 1, t: (i - 9) * .1247} : {v: 0, tahtihyppy: 1, t: 0};
 let S = null; const arkit = new Map();
 function valmistele() {
   const nay = new T.Scene(), k = new T.OrthographicCamera(-LEV / 2, LEV / 2, KORK - JALKA, -JALKA, .1, 60); k.position.set(Math.sin(YAW) * CP * 25, SP * 25, Math.cos(YAW) * CP * 25); k.lookAt(0, 0, 0);
@@ -70,4 +70,4 @@ export class Joukko { // kaikki samaa arkkia käyttävät hahmot
   pois() { for (const o of this.osat) { this.koht.remove(o); o.material.dispose(); } this.g.dispose(); }
 }
 // kello ja tila -> asennon numero
-export const asentoNyt = s => s.pieru > .25 ? 15 : s.ilmassa ? 8 : s.v > .12 ? 2 + (s.t / .0952 | 0) % 6 : s.tanssi ? 9 + (s.t / .1247 | 0) % 6 : (s.t / 1.3 | 0) % 2;
+export const asentoNyt = s => s.tahtihyppy > .25 ? 15 : s.ilmassa ? 8 : s.v > .12 ? 2 + (s.t / .0952 | 0) % 6 : s.tanssi ? 9 + (s.t / .1247 | 0) % 6 : (s.t / 1.3 | 0) % 2;
