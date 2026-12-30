@@ -137,20 +137,21 @@ export function hahmo(asu = 0, hattu, pallot = true) { // asu = pelaajan värin 
   merkkiAine ||= new T.MeshBasicMaterial({map: merkkiKuva(), transparent: true, alphaTest: .4}); const m = new T.Mesh(new T.PlaneGeometry(.82, .46), merkkiAine); m.position.set(0, 1.78, .665); if (!A.lisa) paa.add(m);
   paa.position.y = 1.62;
   const kasi = s => { const q = kopioi(`k${asu}${s}`, k => { k.b(.34, .4, .36, A.raajat, 0, -.3, 0, t); k.b(.28, .72, .3, A.raajat, s * .05, -.86, 0, t); k.b(.34, .24, .36, A.raajat, s * .06, -1.02, 0, t); }); q.position.set(s * .72, 1.6, 0); return q; };
-  const va = kasi(-1), oi = kasi(1); runko.add(jalka, vartalo, paa, va, oi);
+  const haarat = kopioi('t' + asu, k => { for (const s of [-1, 1]) { k.b(.4, .9, .46, A.raajat, s * .52, -.12, 0, {...t, rz: s * .6}); k.b(.5, .18, .62, '#2a6e2b', s * .8, -.2, .06, {rz: s * .6}); } }); haarat.visible = false; // jalat levällään tähtihypyssä
+  const va = kasi(-1), oi = kasi(1); runko.add(jalka, haarat, vartalo, paa, va, oi);
   let korkeus = 0; if (hattu) { const h = kopioi('h' + hattu.nimi, hattu.f); h.position.set(0, 1.98, .02); paa.add(h); for (const m of h.children) { m.geometry.computeBoundingBox(); korkeus = Math.max(korkeus, m.geometry.boundingBox.max.y); } }
   if (A.selka) runko.add(kopioi('s' + A.selka.id, A.selka.f));
   const pal = []; if (pallot) { palloAine ||= PALLOT.map(c => new T.MeshPhongMaterial({color: c, shininess: 80, specular: '#666666', emissive: c, emissiveIntensity: .25})); const pg = muoto('pallo', () => new T.SphereGeometry(.17, 10, 8)); for (let i = 0; i < 4; i++) { const q = new T.Mesh(pg, palloAine[i]); q.position.set((i - 1.5) * .46, 5, 0); g.add(q); pal.push(q); } }
-  return Object.assign(g, {runko, paa, va, oi, jalka, vartalo, pallot: pal, palloY: 3.98 + korkeus});
+  return Object.assign(g, {runko, paa, va, oi, jalka, haarat, vartalo, pallot: pal, palloY: 3.98 + korkeus});
 }
-// Liikkeet. s = {v: nopeus 0–1, ilmassa, tanssi, pieru: 0–1, t: aika, lataus: palloja jäljellä}
+// Liikkeet. s = {v: nopeus 0–1, ilmassa, tanssi, tahtihyppy: 0–1, t: aika, lataus: palloja jäljellä}
 export function liikuta(h, s) {
   const t = s.t, k = s.v, hyppy = Math.abs(Math.sin(t * 11)) * k; let y = 0, vino = 0, kaar = 0, a = Math.sin(t * 11) * .9 * k, b = -a, sivu = .1 + Math.sin(t * 2) * .03, ny = 0, pr = 1;
   if (s.ilmassa) { a = b = -2.7; sivu = .3; pr = 1.06; } else if (s.tanssi) {
     const q = t * 8.4, laji = s.tanssi; y = Math.abs(Math.sin(q)) * .28; pr = 1 + Math.sin(q * 2) * .05;
     if (laji === 1) { a = -2.4 + Math.sin(q) * .7; b = -2.4 - Math.sin(q) * .7; kaar = Math.sin(q) * .16; ny = Math.sin(q) * .3; } else if (laji === 2) { a = b = -1.4 + Math.sin(q * 2) * .5; ny = t * 6; } else { sivu = 1.3 + Math.sin(q) * .5; a = b = 0; kaar = Math.sin(q) * .24; vino = Math.sin(q * 2) * .08; }
   } else { y = hyppy * .34; vino = k * .13; pr = 1 + Math.sin(t * 22) * .04 * k + Math.sin(t * 2.4) * .012; }
-  if (s.pieru) { vino += s.pieru * .5; pr *= 1 + s.pieru * .14; }
+  h.haarat.visible = !!s.tahtihyppy; h.jalka.visible = !s.tahtihyppy; if (s.tahtihyppy) { a = b = 0; sivu = 2.3; vino = 0; y = .3; }
   h.runko.position.y = y; h.runko.rotation.set(vino, ny, kaar); h.runko.scale.set(1 / Math.sqrt(pr), pr, 1 / Math.sqrt(pr)); h.jalka.rotation.x = k * Math.sin(t * 11) * .35; h.va.rotation.set(a, 0, -sivu); h.oi.rotation.set(b, 0, sivu); h.paa.rotation.set(-vino * .5, 0, -kaar * .7);
   h.pallot.forEach((p, i) => { const on = i < (s.lataus ?? 4); p.position.y = h.palloY + y + Math.sin(t * 3 + i * .9) * .07; const q = on ? 1 : .35; p.scale.setScalar(p.scale.x + (q - p.scale.x) * .2); });
 }

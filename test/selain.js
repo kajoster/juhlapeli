@@ -2,7 +2,8 @@
 // (npm i peer; PeerServer({port: 9100, host: '0.0.0.0', path: '/'})). Aja: python3 -m http.server 8123 & node test/selain.js [yksin|koodi|kaikki]
 // Tehtävien läpipeluu on erikseen: node test/botti.js
 const {chromium, devices} = require('playwright'), assert = require('node:assert/strict'), mika = process.argv[2] || 'kaikki', URL = 'http://localhost:8123/', viat = [];
-(async () => {
+// kaikki = osat peräkkäin omissa selaimissaan: yhtä aikaa ne jäävät jälkeen ja yhteys katkeilee
+if (mika === 'kaikki') { for (const n of ['yksin', 'koodi']) require('node:child_process').execFileSync(process.execPath, [__filename, n], {stdio: 'inherit'}); } else (async () => {
   const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows']}), pieni = {viewport: {width: 420, height: 270}};
   // paiva = kiinteä päivä, jotta kalenteri ei muuta testiä
   const sivu = async (o = pieni, {muisti = {}, paiva = '2027-01-01T12:00:00', url = URL} = {}) => { const x = await b.newContext(o), p = await x.newPage(); p.setDefaultTimeout(40000); p.on('pageerror', e => viat.push(e.stack.slice(0, 600))); p.on('console', m => m.type() === 'error' && viat.push(m.text().slice(0, 600))); await p.addInitScript(([m, t]) => { window.JUHLA_PEER = {host: 'localhost', port: 9100, path: '/', secure: false, config: {iceServers: []}}; window.__juhlaTesti = {}; if (!localStorage.juhlapeli) localStorage.setItem('juhlapeli', JSON.stringify({aani: false, musiikki: false, ...m})); const D = Date, ero = new D(t) - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ero); } static now() { return D.now() + ero; } }; }, [muisti, paiva]); await p.goto(url); await p.waitForFunction(() => window.__juhla); await p.evaluate(() => __juhla.asetaLaatu(4)); return p; };
@@ -40,5 +41,5 @@ const {chromium, devices} = require('playwright'), assert = require('node:assert
     await h.evaluate(() => { const A = __juhlaTesti.A; A.piste(null, 5); }); await h.waitForTimeout(1300); await h.reload(); await h.waitForFunction(() => window.__juhla); await h.click('#jatka'); await h.waitForFunction(() => __juhla.net.mode === 'host' && __juhla.pelaajat.size === 1, null, {timeout: 70000}); assert.ok(await h.evaluate(() => __juhla.W.f === 'songkran' && __juhla.W.m >= 5)); console.log('isännän uudelleenlataus ok');
     await h.click('#valikko'); await h.click('text=LOPETA'); await on(g, () => __juhla.net.mode === 'solo' && __juhla.pelaajat.size === 0); console.log('koodi ok');
   };
-  await Promise.all(Object.entries({yksin, koodi}).filter(([n]) => mika === 'kaikki' || mika === n).map(q => q[1]())); await b.close(); assert.deepEqual(viat, []); console.log('kaikki ok');
+  await {yksin, koodi}[mika](); await b.close(); assert.deepEqual(viat, []); console.log('kaikki ok');
 })().catch(e => { console.error(String(e.stack).slice(0, 1800), viat); process.exit(1); });
