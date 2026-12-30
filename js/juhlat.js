@@ -35,7 +35,7 @@ export const JUHLAT = [
   ['songkran', 'Songkran', 'Thaimaa', 'kevat', F(4, 13), 3, 'vesiämpäreitä', 'Thaimaan uusivuosi on maailman suurin vesisota. Kukaan ei selviä kuivana!'],
   ['vappu', 'Vappu', 'Suomi', 'kevat', F(4, 30), 2, 'ilmapalloja', 'Simaa, munkkeja, serpentiiniä ja valkolakkeja. Vappuaattona lakitetaan myös Havis Amanda.'],
   ['aiti', 'Äitienpäivä', 'Suomi', 'kevat', y => from(dn(y, 5, 8), 0), 1, 'kukkia', 'Toukokuun toinen sunnuntai: kakkua, kortteja ja valkovuokkoja äidille.'],
-  ['kevatjuhla', 'Koulun kevätjuhla', 'Suomi', 'kevat', y => from(dn(y, 5, 30), 6), 1, 'todistuksia', 'Suvivirsi, todistukset ja sitten LOMA! Tarkka päivä vaihtelee kouluittain.'],
+  ['kevatjuhla', 'Koulun kevätjuhla', 'Suomi', 'kevat', y => from(dn(y, 5, 30), 6), 1, 'todistuksia', 'Kukkia, todistukset ja sitten LOMA! Tarkka päivä vaihtelee kouluittain.'],
   ['lohikaarme', 'Lohikäärme\u00advenejuhla', 'Kiina', 'kesa', kuu('lohikaarme'), 1, 'meloja', 'Pitkät lohikäärmeveneet kisaavat rummun tahtiin, ja syödään riisinyyttejä.'],
   ['juhannus', 'Juhannus', 'Suomi', 'kesa', y => from(dn(y, 6, 19), 5), 2, 'halkoja', 'Keskikesän juhla: kokko palaa rannalla, eikä aurinko malta laskea ollenkaan.'],
   ['heina4', 'Itsenäisyyspäivä', 'Yhdysvallat', 'kesa', F(7, 4), 1, 'hampurilaisia', 'Heinäkuun neljäntenä grillataan ja ammutaan iltataivaalle valtavat ilotulitukset.'],
