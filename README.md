@@ -28,6 +28,8 @@ Peli on pelkkiä staattisia tiedostoja, eikä sitä tarvitse kääntää. Kokeil
 
 Pohjana on Pierupelin nettikoodi ja se, mitä muiden pelien ongelmista opittiin: oma hahmo liikkuu heti omalla laitteella, sijainnit kulkevat nopeaa kanavaa jossa kadonnutta pakettia ei odoteta, ja maailman tila lähetetään aina kokonaisena, joten katkos ei sotke peliä. Vieras yhdistää katkoksen jälkeen itsestään takaisin ja pisteet säilyvät. Isäntä voi jatkaa samoja juhlia, vaikka sivu latautuisi uudestaan. Kun viestit muuttuvat, kasvata `VERSIO`-numeroa tiedostossa `js/verkko.js`.
 
+Jos suora yhteys ei aukea, `js/vara.js` kuljettaa samat viestit salattuina julkisen viestipalvelun kautta.
+
 Muilta tullut tila siistitään (`puhdas`), koska isännän laite voi olla kenen vain.
 
-Testit: `node test/kalenteri.mjs`, `node test/selain.js` (valikot ja moninpeli, ohje tiedoston alussa) ja `node test/botti.js` (botti pelaa joka tehtävän läpi).
+Testit: `node test/kalenteri.mjs`, `node test/selain.js` (valikot ja moninpeli, ohje tiedoston alussa), `node test/reitti.js` (yhdistyminen, kun suora yhteys on poikki) ja `node test/botti.js` (botti pelaa joka tehtävän läpi).
